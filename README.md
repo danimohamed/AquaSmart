@@ -7,7 +7,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16+-336791)](docs/DATABASE_SCHEMA.md)
 [![Tests](https://img.shields.io/badge/tests-74%20Java%20%2B%2088%20Python%20%2B%2064%20frontend-success)](#build-and-test)
 [![Rapport](https://img.shields.io/badge/rapport%20de%20r%C3%A9alisation-PDF-D32F2F)](report/rapport-de-realisation.pdf)
-[![Demo](https://img.shields.io/badge/live%20demo-GitHub%20Pages-0589D6)](https://danimohamed.github.io/AquaSmart/)
+[![GitHub](https://img.shields.io/badge/GitHub-danimohamed%2FAquaSmart-181717?logo=github)](https://github.com/danimohamed/AquaSmart)
 
 Runnable microservices application that serves the LSTM/TCN models trained in the
 sibling research project [`../AquaSmart_DL`](../AquaSmart_DL): measurement
@@ -16,7 +16,7 @@ storage, one-step forecasting, threshold alerts and a dashboard.
 > 🎓 **Projet réalisé dans le cadre du module _Deep Learning et JEE_ (S9)**
 > par **AHMED BENIDAR**, **DANI MOHAMED** et **HAMZA SIMOU**.
 > Rapport de réalisation : [`report/rapport-de-realisation.pdf`](report/rapport-de-realisation.pdf)
-> · Présentation en ligne : <https://danimohamed.github.io/AquaSmart/>
+> · Dépôt : <https://github.com/danimohamed/AquaSmart>
 
 > The models, scalers, datasets and scientific results live in **AquaSmart_DL**.
 > This project consumes a **self-contained runtime copy** of the inference
