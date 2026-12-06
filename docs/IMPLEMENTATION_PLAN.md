@@ -59,7 +59,7 @@ optional (`REFERENCE_LIVE`, cached, best effort).
 FastAPI service: `/health`, `/models`, `/models/{id}`, `/datasets`,
 `/reference/{dataset}`, `POST /predict` (explicit window or reference window).
 Validation of shape, feature order, grid and NaN; stable error codes; no training
-path. 76 tests.
+path. 88 tests.
 
 ## Phase 4 — forecast-service (commit `4470ca2`)
 
@@ -122,7 +122,7 @@ reproduces the stored research prediction for the same window to 1e-4 (`1573.642
 | Suite | Result |
 | --- | --- |
 | `backend` (Java, H2) | **74 tests**, 0 failures (measurement 33, forecast 19, alert 22) |
-| `ai-inference` (pytest) | **76 tests**, 18/18 equivalence |
+| `ai-inference` (pytest) | **88 tests**, 18/18 equivalence |
 | `frontend` (vitest) | **64 tests**, `tsc -b` clean, production build green |
 | research pipeline (`python -m pytest tests`) | **40 tests** green (unchanged) |
 

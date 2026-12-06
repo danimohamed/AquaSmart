@@ -216,7 +216,7 @@ no working credentials.
 # Spring services (H2 in-memory, no Docker needed) — 74 tests
 cd backend && mvn -B test
 
-# ai-inference (numpy/torch equivalence included) — 76 tests
+# ai-inference (numpy/torch equivalence included) — 88 tests
 cd ai-inference && python -m pytest tests -q
 
 # frontend — 64 tests + type check

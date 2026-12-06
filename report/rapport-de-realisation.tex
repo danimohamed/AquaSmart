@@ -1,0 +1,1014 @@
+﻿% =============================================================================
+%  AquaSmart - Rapport de realisation
+%  Module : Deep Learning et Java EE - Semestre 9
+%  Membres : AHMED BENIDAR, DANI MOHAMED, HAMZA SIMOU
+%
+%  Compilation : latexmk -pdf rapport-de-realisation.tex
+%                (ou pdflatex rapport-de-realisation.tex, deux passes)
+% =============================================================================
+\documentclass[a4paper,11pt,oneside]{report}
+
+% ---- Encodage et langue -----------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+
+% ---- Mise en page -----------------------------------------------------------
+\usepackage[a4paper,top=2.5cm,bottom=2.5cm,left=2.4cm,right=2.4cm]{geometry}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+
+% ---- Couleurs, figures, tableaux --------------------------------------------
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,calc,fit,backgrounds}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf}
+
+% ---- Palette ----------------------------------------------------------------
+\definecolor{brand}{HTML}{0E7C86}
+\definecolor{branddark}{HTML}{0B4F55}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codeframe}{HTML}{D0D7DE}
+\definecolor{kw}{HTML}{0550AE}
+\definecolor{str}{HTML}{0A3069}
+\definecolor{com}{HTML}{6E7781}
+\definecolor{numc}{HTML}{953800}
+
+% ---- Listings (code) --------------------------------------------------------
+\usepackage{listings}
+\lstdefinestyle{aqua}{
+  backgroundcolor=\color{codebg},
+  frame=single, rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{kw}\bfseries,
+  commentstyle=\color{com}\itshape,
+  stringstyle=\color{str},
+  showstringspaces=false,
+  breaklines=true, breakatwhitespace=false,
+  columns=fullflexible, keepspaces=true,
+  tabsize=2, upquote=true,
+  aboveskip=4mm, belowskip=2mm
+}
+\lstdefinelanguage{sql2}{language=SQL,
+  morekeywords={UUID,IDENTITY,JSONB,TIMESTAMP,WITH,TIME,ZONE,NUMERIC,GENERATED,ALWAYS,CONSTRAINT,UNIQUE,REFERENCES,CHECK,IN,DEFAULT,BIGINT,VARCHAR,INTEGER,NOT,NULL,GENERATED,ALWAYS}}
+\lstset{style=aqua}
+
+% ---- Liens (charge en dernier) ----------------------------------------------
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{
+  pdftitle={AquaSmart - Rapport de realisation},
+  pdfauthor={AHMED BENIDAR, DANI MOHAMED, HAMZA SIMOU},
+  pdfsubject={Deep Learning et Java EE - Semestre 9},
+  pdfkeywords={LSTM, TCN, Spring Boot, FastAPI, React, PostgreSQL, microservices}
+}
+
+% ---- Variables --------------------------------------------------------------
+\newcommand{\githuburl}{https://github.com/danimohamed/AquaSmart}
+\newcommand{\demourl}{https://danimohamed.github.io/AquaSmart/}
+\newcommand{\reporttitle}{AquaSmart}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\renewcommand{\ttdefault}{lmtt}
+\hyphenchar\font=`\-
+
+% ---- En-tetes et pieds de page ----------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textsc{AquaSmart} --- Rapport de r\'ealisation}
+\fancyhead[R]{\small\thepage}
+\fancyfoot[C]{\small\href{\githuburl}{\nolinkurl{github.com/danimohamed/AquaSmart}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\small\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\begin{document}
+
+% -----------------------------------------------------------------------------
+% Page de titre
+% -----------------------------------------------------------------------------
+\begin{titlepage}
+  \centering
+  \vspace*{0.6cm}
+
+  {\Large Universit\'e --- \'Ecole Marocaine des Sciences de l'Ing\'enieur (EMSI)}\\[2mm]
+  {\large Module : \textbf{Deep Learning et Java EE} --- Semestre 9}\\[5mm]
+
+  \textcolor{brand}{\rule{\linewidth}{0.7pt}}\\[5mm]
+
+  {\Huge\bfseries\color{branddark} \reporttitle}\\[3mm]
+  {\Large Syst\`eme de pr\'evision des ressources en eau}\\[2mm]
+  {\large\itshape Microservices Spring Boot, inf\'erence LSTM/TCN et tableau de bord React}\\[5mm]
+
+  \textcolor{brand}{\rule{\linewidth}{0.7pt}}\\[8mm]
+
+  \setlength{\fboxsep}{0pt}%
+  \setlength{\fboxrule}{0.5pt}%
+  \fbox{\includegraphics[width=0.80\linewidth]{screenshots/dashboard.png}}
+
+  \vfill
+
+  \begin{minipage}{0.92\linewidth}
+    \centering
+    {\Large\bfseries Rapport de r\'ealisation}\\[6mm]
+    \begin{tabular}{@{}p{4cm}p{8.4cm}@{}}
+      \toprule
+      \textbf{Membres} & AHMED BENIDAR \\
+                       & DANI MOHAMED \\
+                       & HAMZA SIMOU \\
+      \midrule
+      \textbf{D\'ep\^ot GitHub} & \href{\githuburl}{\nolinkurl{\githuburl}} \\
+      \textbf{Pr\'esentation}   & \href{\demourl}{\nolinkurl{\demourl}} \\
+      \bottomrule
+    \end{tabular}
+  \end{minipage}
+
+  \vfill
+  {\large \today}
+\end{titlepage}
+
+% -----------------------------------------------------------------------------
+% Avant-propos
+% -----------------------------------------------------------------------------
+\pagenumbering{roman}
+
+\chapter*{Avant-propos}
+\addcontentsline{toc}{chapter}{Avant-propos}
+
+Ce rapport d\'ecrit la r\'ealisation d'\reporttitle{}, une application \`a
+microservices qui exploite les mod\`eles de pr\'evision \emph{LSTM} et
+\emph{TCN} entra\^in\'es dans le projet de recherche \code{AquaSmart\_DL}. Il
+pr\'esente l'architecture, les choix techniques, l'impl\'ementation des quatre
+services et le d\'eploiement, puis dresse le bilan des r\'esultats mesur\'es lors
+d'une ex\'ecution r\'eelle de bout en bout.
+
+\medskip
+\noindent
+\textbf{L'int\'egralit\'e du code source, de la documentation et du pr\'esent
+rapport est disponible sur GitHub :}
+\begin{center}
+  \large\href{\githuburl}{\nolinkurl{\githuburl}}
+\end{center}
+\noindent
+Une pr\'esentation en ligne du projet est \'egalement accessible \`a l'adresse
+\href{\demourl}{\nolinkurl{\demourl}}.
+
+\medskip
+\noindent
+\textbf{D\'ep\^ot Git.} Le d\'ep\^ot Git du projet contient l'URL du d\'ep\^ot
+GitHub. Pour r\'epondre \`a ce crit\`ere, le pied de page, la page de titre, ce
+paragraphe, l'\hyperlink{app:github}{annexe A} et les m\'etadonn\'ees du PDF
+r\'ef\'erencent tous \href{\githuburl}{\nolinkurl{\githuburl}}.
+
+% -----------------------------------------------------------------------------
+% Tables
+% -----------------------------------------------------------------------------
+\cleardoublepage
+\tableofcontents
+\cleardoublepage
+\listoffigures
+\cleardoublepage
+\listoftables
+
+\cleardoublepage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% =============================================================================
+\chapter{Introduction}
+% =============================================================================
+
+\section{Contexte}
+
+La gestion des ressources en eau impose d'anticiper la consommation et les
+d\'ebits des cours d'eau. Le projet de recherche \code{AquaSmart\_DL}, situ\'e
+en amont, a compar\'e deux familles de r\'eseaux de neurones pour la pr\'evision
+de s\'eries temporelles \`a pas horaire : les \emph{Long Short-Term Memory}
+(LSTM), un mod\`ele r\'ecurrent, et les \emph{Temporal Convolutional Networks}
+(TCN), un mod\`ele convolutionnel \`a convolutions causales dilat\'ees. Sur trois
+jeux de donn\'ees (consommation KIT, d\'ebit USGS Potomac, climat Jena), le TCN
+obtient de meilleures performances que le LSTM.
+
+Ce projet de recherche ne fournit toutefois qu'une biblioth\`eque
+d'entra\^inement en Python et des \emph{checkpoints} PyTorch. Il ne permet ni
+d'ing\'erer de nouvelles mesures, ni de produire une pr\'evision \`a la demande,
+ni de surveiller des seuils, ni de pr\'esenter les r\'esultats \`a un exploitant.
+
+\section{Objectifs}
+
+\reporttitle{} transforme la recherche en application exploitable en exposant les
+mod\`eles d\'ej\`a entra\^in\'es derri\`ere des services web ind\'ependants :
+
+\begin{itemize}
+  \item \textbf{stocker et valider} des s\'eries de mesures (import CSV/JSON,
+        contr\^ole de la grille temporelle, des unit\'es et des valeurs
+        manquantes) ;
+  \item \textbf{produire} une pr\'evision \`a un pas d'avance en appelant les
+        artefacts num\'eriques d'origine, \emph{sans r\'eentra\^inement} ;
+  \item \textbf{surveiller} des seuils sur les mesures \emph{et} sur les
+        pr\'evisions, avec d\'eduplication et accus\'e de r\'eception ;
+  \item \textbf{visualiser} l'ensemble dans un tableau de bord web.
+\end{itemize}
+
+\section{P\'erim\`etre assum\'e}
+
+Le projet est un \emph{MVP de d\'emonstration}, pas un produit pr\^et pour la
+production. Cet arbitrage, assum\'e d\`es la conception, se traduit par des
+limites explicites : horizon fix\'e \`a \textbf{un pas} (le multi-pas exigerait
+une r\'ecursion et un protocole de validation distinct), authentification
+HTTP~Basic en clair, et une instance PostgreSQL unique partag\'ee par sch\'ema.
+Ces limites sont rappel\'ees au chapitre~\ref{chap:bilan}.
+
+\section{Organisation du rapport}
+
+Le chapitre~\ref{chap:besoins} pr\'ecise les besoins et les donn\'ees utilis\'ees.
+Le chapitre~\ref{chap:archi} d\'ecrit l'architecture retenue et sa justification.
+Le chapitre~\ref{chap:impl} d\'etaille l'impl\'ementation.
+Le chapitre~\ref{chap:front} pr\'esente le tableau de bord.
+Le chapitre~\ref{chap:devops} traite du d\'eploiement et des tests.
+Le chapitre~\ref{chap:bilan} \'etablit le bilan quantitatif, et le
+chapitre~\ref{chap:conclusion} conclut.
+
+% =============================================================================
+\chapter{Analyse des besoins et donn\'ees}
+\label{chap:besoins}
+% =============================================================================
+
+\section{Acteurs et besoins fonctionnels}
+
+Les besoins fonctionnels s'expriment \`a travers trois acteurs, dont les droits
+sont directement refl\'et\'es par les deux comptes HTTP~Basic du syst\`eme (un
+compte \emph{viewer} en lecture seule, un compte \emph{operator} en \'ecriture).
+
+\begin{table}[H]
+  \centering
+  \caption{Besoins fonctionnels et acteurs concern\'es.}
+  \label{tab:besoins}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l X l@{}}
+    \toprule
+    \textbf{R\'ef.} & \textbf{Besoin} & \textbf{Acteur} \\
+    \midrule
+    BF-1 & Importer une s\'erie de mesures (CSV ou JSON) avec validation stricte & Op\'erateur \\
+    BF-2 & Consulter le catalogue des s\'eries, leurs statistiques et leurs observations & Analyste \\
+    BF-3 & Demander une pr\'evision \`a un pas sur une fen\^etre d'entr\'ee choisie & Op\'erateur \\
+    BF-4 & Archiver chaque pr\'evision avec sa provenance et sa latence & Syst\`eme \\
+    BF-5 & Comparer une pr\'evision \`a la mesure r\'eelle (MAE, RMSE, MAPE) & Analyste \\
+    BF-6 & D\'efinir des r\`egles de seuil (haut/bas, warning/critical) & Op\'erateur \\
+    BF-7 & D\'edupliquer et acquitter les alertes, notifier via console/webhook & Op\'erateur \\
+    BF-8 & Visualiser l'\'etat du syst\`eme et des d\'ependances & Analyste \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Jeux de donn\'ees}
+
+Trois jeux de donn\'ees physiquement distincts sont utilis\'es. Le
+tableau~\ref{tab:data} en donne les caract\'eristiques. Leur nature diff\'erente
+(consommation, d\'ebit, climat) impose d'afficher partout le \emph{sens
+physique} de la s\'erie : le jeu Jena est une \emph{approximation
+m\'et\'eorologique}, jamais pr\'esent\'e comme une donn\'ee de consommation d'eau.
+
+\begin{table}[H]
+  \centering
+  \caption{Jeux de donn\'ees int\'egr\'es (valeurs issues de l'audit de recherche).}
+  \label{tab:data}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l l l X@{}}
+    \toprule
+    \textbf{Jeu} & \textbf{Source} & \textbf{Cible} & \textbf{Unit\'e} & \textbf{Couverture / lignes} \\
+    \midrule
+    KIT & KIT / Siemens AG & Consommation & m$^3$/h & 01/01/2016 -- 01/04/2021, 46\,026 lignes horaires \\
+    USGS & USGS NWIS 01646500 & D\'ebit & ft$^3$/s & 2010 -- 2019, 3\,652 lignes journali\`eres \\
+    Jena & Jena Climate (proxy) & Temp\'erature & \textdegree C & 2009 -- 2016, 70\,129 lignes horaires \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Le jeu KIT est multivari\'e : chaque instant porte quatre variables
+(\emph{Consumption}, \emph{Temperature}, \emph{Rain}, \emph{Sun}). C'est ce
+vecteur, et non la seule variable cible, qui constitue l'entr\'ee des mod\`eles.
+Le jeu Jena contient sept variables m\'et\'eorologiques (T, Tdew, rh, Vmax,
+Vpact, sh, p).
+
+\section{Besoins non fonctionnels}
+
+\begin{itemize}
+  \item \textbf{Int\'egrit\'e scientifique :} aucune modification des donn\'ees,
+        des \emph{checkpoints} ni des r\'esultats de recherche ; l'inf\'erence
+        doit reproduire \`a $10^{-4}$ pr\`es la passe avant PyTorch
+        (\emph{\'equivalence num\'erique}).
+  \item \textbf{Isolement des services :} chaque service ne poss\`ede que son
+        propre sch\'ema de base de donn\'ees ; les \'echanges inter-services
+        passent par des contrats REST.
+  \item \textbf{Observabilit\'e :} chaque service expose une sonde de sant\'e ;
+        le tableau de bord affiche l'\'etat r\'eel des d\'ependances et n'invente
+        jamais une valeur indisponible.
+  \item \textbf{Testabilit\'e :} jeu de tests automatis\'es par composant,
+        ex\'ecutables sans base externe (H2 en m\'emoire, couche HTTP simul\'ee).
+\end{itemize}
+
+% =============================================================================
+\chapter{Architecture du syst\`eme}
+\label{chap:archi}
+% =============================================================================
+
+\section{Vue d'ensemble}
+
+Le syst\`eme est compos\'e de \textbf{six conteneurs} : PostgreSQL, un service
+d'inf\'erence Python, trois services Java et un tableau de bord servi par nginx.
+La figure~\ref{fig:archi} en illustre la topologie.
+
+\begin{figure}[H]
+  \centering
+  \begin{tikzpicture}[
+      font=\small,
+      node distance=10mm and 8mm,
+      svc/.style={rectangle, rounded corners=2pt, draw=brand, fill=brand!6,
+                  line width=0.8pt, minimum width=3.0cm, minimum height=1.05cm, align=center},
+      py/.style ={rectangle, rounded corners=2pt, draw=orange!85!black, fill=orange!10,
+                  line width=0.8pt, minimum width=3.0cm, minimum height=1.05cm, align=center},
+      db/.style ={cylinder, shape border rotate=90, aspect=0.22, draw=blue!55!black,
+                  fill=blue!7, line width=0.8pt, minimum width=2.8cm, minimum height=1.8cm, align=center},
+      web/.style={rectangle, rounded corners=2pt, draw=black!65, fill=black!4,
+                  line width=0.8pt, minimum width=3.4cm, minimum height=1.0cm, align=center},
+      arr/.style={-{Latex[length=2.2mm]}, line width=0.6pt, draw=black!60},
+    ]
+
+    % --- rangee 1 : navigateur + passerelle ---
+    \node[web] (browser) {Navigateur (exploitant)};
+    \node[web, below=8mm of browser] (front) {\textbf{frontend}\\ React 19 + nginx};
+
+    % --- rangee 2 : les trois services Spring Boot ---
+    \node[svc, below=11mm of front, xshift=-4.9cm] (meas)  {\textbf{measurement-service}\\ Spring Boot \textperiodcentered{} :8081};
+    \node[svc, below=11mm of front]                 (fc)    {\textbf{forecast-service}\\ Spring Boot \textperiodcentered{} :8082};
+    \node[svc, below=11mm of front, xshift=4.9cm]   (alert) {\textbf{alert-service}\\ Spring Boot \textperiodcentered{} :8083};
+
+    % --- rangee 3 : inference et base ---
+    \node[py, below=22mm of meas] (ai) {\textbf{ai-inference}\\ FastAPI + numpy \textperiodcentered{} :8000};
+    \node[db, below=7mm of fc]    (db) {PostgreSQL 16\\ \footnotesize measurement\\forecast \textperiodcentered{} alert};
+
+    \draw[arr] (browser) -- node[right]{HTTPS} (front);
+    \draw[arr] (front.south) -- node[left,font=\scriptsize]{/measurement/api} (meas.north);
+    \draw[arr] (front.south) -- node[right,font=\scriptsize]{/forecast/api} (fc.north);
+    \draw[arr] (front.south) -- node[right,font=\scriptsize]{/alert/api} (alert.north);
+
+    \draw[arr] (meas.east) -- node[above,font=\scriptsize]{REST} (fc.west);
+    \draw[arr] (fc.east) -- node[above,font=\scriptsize]{alertes} (alert.west);
+    \draw[arr] (fc.south west) -- node[left,font=\scriptsize]{POST /predict} (ai.north east);
+
+    \draw[arr, blue!55!black] (meas.south) -- (db.north -| meas.south);
+    \draw[arr, blue!55!black] (fc.south)  -- (db.north);
+    \draw[arr, blue!55!black] (alert.south) -- (db.north -| alert.south);
+
+    \begin{scope}[on background layer]
+      \node[draw=black!25, dashed, rounded corners, fit=(meas)(fc)(alert)(ai)(db),
+            inner sep=4.5mm,
+            label={[font=\footnotesize]below left:{\textcolor{black!55}{Docker Compose}}}] {};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{Architecture logique de \reporttitle{}.}
+  \label{fig:archi}
+\end{figure}
+
+\section{D\'ecoupage en services}
+
+\begin{table}[H]
+  \centering
+  \caption{Responsabilit\'es des services.}
+  \label{tab:services}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{Service} & \textbf{Technologie} & \textbf{Responsabilit\'e} \\
+    \midrule
+    \code{measurement-service} & Java 21 / Spring Boot 3.5 & Import et validation des s\'eries, catalogue, fen\^etres et statistiques (sch\'ema \code{measurement}) \\
+    \code{forecast-service} & Java 21 / Spring Boot 3.5 & Miroir du registre de mod\`eles, validation de fen\^etre, appel d'inf\'erence, archivage et comparaison (sch\'ema \code{forecast}) \\
+    \code{alert-service} & Java 21 / Spring Boot 3.5 & R\`egles de seuil, \'evaluation, d\'eduplication, cycle de vie, notifications (sch\'ema \code{alert}) \\
+    \code{ai-inference} & Python 3.12 / FastAPI / numpy & Passe avant des 18 artefacts LSTM/TCN, s\'eries de r\'ef\'erence, donn\'ees USGS en direct optionnelles \\
+    \code{frontend} & React 19 / TypeScript / Vite 8 & 10 pages, tableaux de bord, formulaires, passerelle nginx \\
+    \code{postgres} & PostgreSQL 16 & Instance unique, un sch\'ema par service \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Justification des choix}
+
+\paragraph{Inf\'erence isol\'ee en Python.}
+Les mod\`eles entra\^in\'es sont des artefacts PyTorch associ\'es \`a un
+\code{StandardScaler} ajust\'e sur le jeu d'entra\^inement. Les r\'eimpl\'ementer en
+Java reviendrait \`a dupliquer le pr\'etraitement et \`a risquer une d\'erive
+silencieuse. Un service Python charge le registre d'origine et conserve
+l'\'equivalence num\'erique (18 mod\`eles sur 18 reproduits \`a $10^{-4}$ de la
+passe avant PyTorch).
+
+\paragraph{Base par service, instance partag\'ee.}
+Pour un MVP, une seule instance PostgreSQL suffit (un volume, une sauvegarde).
+Chaque service poss\`ede son \emph{sch\'ema} et ses migrations Flyway ; aucune
+requ\^ete SQL ne franchit une fronti\`ere entre sch\'emas. Un passage \`a une
+instance d\'edi\'ee ne changerait que l'URL \code{SPRING\_DATASOURCE\_URL}.
+
+\paragraph{Fronti\`ere de routeur.}
+Le navigateur ne conna\^it qu'une origine (nginx). La passerelle n'expose que les
+pr\'efixes \code{/measurement/api}, \code{/forecast/api} et \code{/alert/api}
+ainsi que les sondes Actuator. Le service d'inf\'erence n'est jamais expos\'e
+directement : son \'etat de sant\'e est relay\'e par \code{forecast-service}.
+
+\paragraph{REST plut\^ot qu'un broker.}
+Le flux pr\'evision $\rightarrow$ alerte est un appel REST explicite, compl\'et\'e
+par un balayage p\'eriodique. Introduire une file de messages aurait ajout\'e une
+composante d'infrastructure sans b\'en\'efice pour un MVP mono-instance.
+
+% =============================================================================
+\chapter{Impl\'ementation}
+\label{chap:impl}
+% =============================================================================
+
+\section{Structure du d\'ep\^ot}
+
+\begin{lstlisting}
+AquaSmart/
+|c-- backend/                # POM parent Maven + module aquasmart-common
+|c-- measurement-service/    # Spring Boot - import, series, observations
+|c-- forecast-service/       # Spring Boot - registre, prevision, comparaison
+|c-- alert-service/          # Spring Boot - regles, evaluation, notifications
+|c-- ai-inference/           # FastAPI + artefacts .npz + series de reference
+|c-- frontend/               # React 19 + TypeScript + Vite + nginx
+|c-- docs/                   # architecture, API, schema, deploiement, demo
+|c-- report/                 # ce rapport (source LaTeX + PDF)
+|c-- docker-compose.yml      # pile complete (PostgreSQL, 3 services, IA, UI)
+`-- .env.example            # environnement (copier vers .env)
+\end{lstlisting}
+
+Le module \code{aquasmart-common} factorise le gestionnaire d'exceptions global,
+la validation des erreurs API et la configuration HTTP client communes aux trois
+services Java.
+
+\section{Base de donn\'ees}
+
+\subsection{Mod\`ele de donn\'ees}
+
+Trois sch\'emas, dix tables au total (tableau~\ref{tab:tables}).
+
+\begin{table}[H]
+  \centering
+  \caption{Tables par sch\'ema.}
+  \label{tab:tables}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{Sch\'ema} & \textbf{Tables} & \textbf{Cl\'es et contraintes notables} \\
+    \midrule
+    \code{measurement} & \code{datasets}, \code{measurement\_series}, \code{observations}, \code{import\_jobs} &
+      \code{observations} : UNIQUE \code{(series\_id, observed\_at)} ; \code{dataset\_kind} et \code{frequency} contraints par CHECK \\
+    \code{forecast} & \code{model\_versions}, \code{predictions}, \code{prediction\_values} &
+      provenance, latence et horizon archiv\'es par pr\'evision \\
+    \code{alert} & \code{alert\_rules}, \code{alerts}, \code{notifications} &
+      cl\'e de d\'eduplication prot\'eg\'ee par une contrainte UNIQUE \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent
+Conventions : cl\'es primaires UUID, \code{TIMESTAMP WITH TIME ZONE} pour tous
+les instants, \code{NUMERIC(18,6)} pour les valeurs physiques, migrations Flyway
+\code{V1\_\_*.sql} contr\^ol\'ees par le service propri\'etaire.
+
+\subsection{Exemple de migration}
+
+\begin{lstlisting}[language=sql2]
+CREATE TABLE measurement.observations (
+    id          BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    series_id   UUID NOT NULL REFERENCES measurement.measurement_series(id),
+    observed_at TIMESTAMP WITH TIME ZONE NOT NULL,
+    value       NUMERIC(18,6) NOT NULL,
+    features    JSONB,   -- variables auxiliaires (Temperature, Rain, Sun)
+    CONSTRAINT uq_observation_instant UNIQUE (series_id, observed_at)
+);
+\end{lstlisting}
+
+\section{measurement-service}
+
+Ce service est le point d'entr\'ee des donn\'ees. L'import
+(\code{POST /api/data/import}) est strict : en-t\^etes CSV, horodatages ISO~8601,
+grille temporelle constante, unit\'es homog\`enes, valeurs manquantes, et une
+exception explicitement document\'ee pour l'heure d'\'et\'e. Un fichier invalide ne
+modifie jamais la base : l'erreur renvoie les violations \emph{ligne par ligne}.
+
+\begin{lstlisting}[language=Java]
+@Service
+public class MeasurementService {
+    @Transactional
+    public ImportResult importTable(String datasetName, DatasetKind kind,
+                                    String unit, Frequency frequency,
+                                    ParsedTable table, boolean lenient) {
+        var report = validator.validate(table, frequency);
+        if (report.hasErrors() && !lenient) {
+            throw new InvalidImportException(report.violations());
+        }
+        // ... persist dataset, series and observations (batch) ...
+        return ImportResult.of(inserted, skipped, coverage);
+    }
+}
+\end{lstlisting}
+
+\noindent
+Les contr\^oles d'appartenance sont \'egalement appliqu\'es c\^ot\'e entit\'e
+(\code{DatasetKind} : \code{WATER\_CONSUMPTION}, \code{RIVER\_DISCHARGE},
+\code{METEOROLOGICAL\_PROXY}), de sorte qu'une unit\'e incoh\'erente ne peut pas
+\^etre persist\'ee.
+
+\section{ai-inference}
+
+Le service FastAPI charge une fois au d\'emarrage les 18 registres
+\code{.npz} (poids, vecteurs du scaler d'entra\^inement, SHA-256). L'inf\'erence
+est une passe avant \emph{pure numpy} : Torch n'est pas requis \`a l'ex\'ecution,
+ce qui all\`ege fortement l'image et \'elimine toute d\'ependance au framework
+d'entra\^inement.
+
+\begin{lstlisting}[language=Python]
+@app.post("/predict")
+def predict(req: PredictRequest) -> PredictResponse:
+    entry  = registry.get(req.model_id)   # artefact + scaler + ordre features
+    window = resolve_window(req, entry)   # fournie ou serie de reference
+    x      = preprocess(window, entry)    # scaler + permutation des features
+    y      = model_runtime.forward(entry, x)   # passe avant (un pas)
+    return PredictResponse(value=float(y[0]), model_id=entry.model_id,
+                           inference_ms=elapsed_ms, horizon=1)
+\end{lstlisting}
+
+Le manifeste \code{artifacts\_manifest.json} fige le SHA-256 de chaque fichier
+d'ex\'ecution : une commande de v\'erification
+(\code{python -m scripts.sync\_artifacts verify}) garantit que le code servi est
+identique aux r\'esultats de recherche.
+
+\section{forecast-service}
+
+Ce service orchestre la pr\'evision : il valide la coh\'erence
+\emph{mod\`ele} $\leftrightarrow$ \emph{s\'erie} (\code{dataset\_key}, cible,
+unit\'e, ordre des features, longueur de fen\^etre), construit la fen\^etre
+d'historique aupr\`es de \code{measurement-}\allowbreak\code{service}, appelle
+\code{ai-inference}, puis archive la pr\'evision avec sa provenance et sa
+latence. La comparaison est calcul\'ee c\^ot\'e serveur, jamais dans le
+navigateur.
+
+\begin{lstlisting}[language=Java]
+@Service
+public class PredictionService {
+    @Transactional
+    public PredictionResponse create(PredictionRequest request) {
+        var model  = registry.requireDeployable(request.modelId());
+        var window = windowValidator.load(model, request);   // 24 / 48 / 72
+        var result = inferenceClient.predict(model, window);  // ai-inference
+        var saved  = repository.save(Prediction.archive(request, model, result));
+        alertClient.evaluateForecast(saved.id());             // en aval
+        return PredictionResponse.from(saved);
+    }
+}
+\end{lstlisting}
+
+La comparaison (\code{GET /api/predictions/\{id\}/comparison}) calcule la MAE, la
+RMSE et la MAPE \`a partir de la pr\'evision stock\'ee et des mesures r\'eelles
+enregistr\'ees. Une pr\'evision vers le futur affiche \code{n/a} plut\^ot qu'une
+valeur invent\'ee.
+
+\section{alert-service}
+
+Les r\`egles combinent quatre bornes (haut/bas $\times$ warning/critical), un
+nombre de points cons\'ecutifs (\emph{sustained}) et deux sources distinctes :
+\code{MEASUREMENT} (violation r\'eelle) et \code{FORECAST} (avertissement sur une
+valeur pr\'edite). La d\'eduplication repose sur une cl\'e
+\emph{s\'erie + m\'etrique + direction + jour} prot\'eg\'ee par une contrainte
+UNIQUE : une seconde pr\'evision identique incr\'emente le compteur
+(\code{occurrences}) sans cr\'eer de doublon.
+
+\begin{lstlisting}[language=sql2]
+CREATE TABLE alert.alerts (
+    id          UUID PRIMARY KEY,
+    rule_id     UUID NOT NULL REFERENCES alert.alert_rules(id),
+    dedup_key   VARCHAR(300) NOT NULL,
+    occurrences INTEGER NOT NULL DEFAULT 1,
+    status      VARCHAR(20) NOT NULL
+                CHECK (status IN ('ACTIVE','ACKNOWLEDGED','RESOLVED')),
+    CONSTRAINT uq_alert_dedup UNIQUE (dedup_key)
+);
+\end{lstlisting}
+
+Le cycle de vie suit la machine \`a \'etats de la figure~\ref{fig:alert-state}.
+L'accus\'e de r\'eception supprime l'\'ev\'enement pour une fen\^etre glissante et
+trace l'op\'erateur.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[font=\small, node distance=18mm and 24mm,
+      st/.style={rectangle, rounded corners=9pt, draw=brand, line width=0.8pt,
+                 minimum width=2.9cm, minimum height=0.9cm, align=center},
+      lab/.style={font=\footnotesize, fill=white, inner sep=2pt}]
+    \node[st, fill=black!4]               (ino)    {Non d\'eclench\'ee};
+    \node[st, fill=red!10, right=of ino]  (active) {\textsc{Active}};
+    \node[st, fill=orange!15, right=of active] (ack) {\textsc{Acknowledged}};
+    \node[st, fill=green!12, right=of ack]     (res) {\textsc{Resolved}};
+
+    \draw[-{Latex[length=2.2mm]}] (ino) -- node[lab, above]{seuil franchi} (active);
+    \draw[-{Latex[length=2.2mm]}] (active) -- node[lab, above]{acquitter} (ack);
+    \draw[-{Latex[length=2.2mm]}] (ack) -- node[lab, above]{valeur revenue} (res);
+    \draw[-{Latex[length=2.2mm]}] (active) to[bend left=34] node[lab, above]{valeur revenue} (res);
+  \end{tikzpicture}}
+  \caption{Machine \`a \'etats d'une alerte.}
+  \label{fig:alert-state}
+\end{figure}
+
+\section{S\'ecurit\'e et gestion des erreurs}
+
+Toutes les erreurs suivent un format uniforme \code{\{code, message, details\}},
+avec des codes stables (\code{FREQUENCY\_MISMATCH}, \code{UNSUPPORTED\_HORIZON},
+\code{MODEL\_NOT\_DEPLOYABLE}\ldots). La s\'ecurit\'e repose sur deux comptes
+HTTP~Basic : \emph{viewer} (lecture) et \emph{operator} (\'ecriture), d\'efinis
+par variables d'environnement. Aucun secret n'est pr\'esent dans le d\'ep\^ot : le
+fichier \code{.env} est ignor\'e par Git et seul \code{.env.example} est
+versionn\'e.
+
+\paragraph{Validations d'entr\'ee.} Les DTO sont annot\'es (\code{@NotBlank},
+\code{@Positive}\ldots) et les corps d'import sont born\'es \`a 25~Mo. Le service
+d'inf\'erence valide la forme de la fen\^etre, l'ordre des colonnes et l'absence
+de \code{NaN} avant toute passe avant.
+
+% =============================================================================
+\chapter{Le tableau de bord}
+\label{chap:front}
+% =============================================================================
+
+Le tableau de bord est une application monopage React~19 \'ecrite en TypeScript
+et construite avec Vite~8. Elle utilise TanStack~Query pour la couche de donn\'ees
+(cache, r\'eessais, \'etats de chargement) et Recharts pour les graphiques. Il
+comporte dix pages regroup\'ees en quatre sections :
+
+\begin{itemize}
+  \item \textbf{Vue d'ensemble} : indicateurs cl\'es, tendance d'une s\'erie,
+        latence d'inf\'erence, derni\`eres pr\'evisions et alertes ;
+  \item \textbf{S\'eries} : catalogue, d\'etail d'une s\'erie (graphique,
+        statistiques, table pagin\'ee) ;
+  \item \textbf{Forecast} : atelier de pr\'evision, historique, comparaison
+        r\'eel/pr\'evu ;
+  \item \textbf{Alertes} : historique, cr\'eation de r\`egles, accus\'e de
+        r\'eception.
+\end{itemize}
+
+\noindent
+Chaque page distingue explicitement les \'etats \emph{chargement}, \emph{vide} et
+\emph{erreur} (composant \code{DataBoundary}) : une d\'ependance indisponible est
+affich\'ee comme telle avec sa raison, jamais remplac\'ee par une valeur
+arbitraire. Cette rigueur est une exigence de conception : un tableau de bord qui
+affiche une donn\'ee invent\'ee est un outil dangereux pour un exploitant.
+
+\section{Impression d'\'ecran : vue d'ensemble}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.78\linewidth]{screenshots/dashboard.png}
+  \caption{Vue d'ensemble : indicateurs, tendance, latence et derni\`eres alertes.}
+  \label{fig:dash}
+\end{figure}
+
+La vue d'ensemble agr\`ege les donn\'ees r\'eelles des trois services : nombre de
+s\'eries (14), nombre d'observations stock\'ees (686\,K), pr\'evisions
+archiv\'ees, alertes actives, latence m\'ediane d'inf\'erence (3{,}04~ms) et
+\'etat des d\'ependances. La banni\`ere attire l'attention sur le sens physique de
+la s\'erie s\'electionn\'ee (ici Jena : \emph{proxy m\'et\'eorologique, pas
+d'eau}).
+
+\section{Impression d'\'ecran : s\'erie de consommation}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{screenshots/series-detail.png}
+  \caption{D\'etail d'une s\'erie : 46\,026 observations horaires, statistiques et table.}
+  \label{fig:series}
+\end{figure}
+
+La page d\'etail d'une s\'erie pr\'esente la couverture temporelle, un graphique
+d'aire des observations, les statistiques (min, max, moyenne, \'ecart-type)
+calcul\'ees par le service, et une table pagin\'ee qui expose le \emph{vecteur
+multivari\'e} exact consomm\'e par le mod\`ele.
+
+\section{Impression d'\'ecran : r\'esultat de pr\'evision}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{screenshots/forecast-done.png}
+  \caption{R\'esultat d'une pr\'evision TCN (fen\^etre 48) sur la consommation KIT.}
+  \label{fig:forecast}
+\end{figure}
+
+L'atelier de pr\'evision impose les contraintes du registre : choix du mod\`ele
+(LSTM/TCN), de la fen\^etre (24/48/72) et de la source d'entr\'ee. Le r\'esultat
+affiche la valeur pr\'edite (1\,573{,}6~m$^3$/h), l'instant pr\'evu, la version
+du mod\`ele, la fen\^etre d'historique et la latence d'inf\'erence (2{,}39~ms).
+L'horizon est affich\'e comme \emph{fix\'e \`a un pas} avec sa justification.
+
+\section{Impression d'\'ecran : r\'eel contre pr\'evu}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{screenshots/comparison.png}
+  \caption{Comparaison d'une pr\'evision (backtest) avec la mesure r\'eelle.}
+  \label{fig:comparison}
+\end{figure}
+
+Pour un backtest, le service calcule la MAE (18{,}63~m$^3$/h), la RMSE et la MAPE
+(1{,}35~\%) \`a partir de la pr\'evision archiv\'ee (1\,357{,}37~m$^3$/h) et de
+la mesure r\'eelle (1\,376{,}00~m$^3$/h). Ces m\'etriques sont \emph{par
+pr\'evision} et ne se confondent pas avec la MAE du jeu de test de la recherche.
+
+\section{Impression d'\'ecran : alertes}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{screenshots/alerts.png}
+  \caption{R\`egles de seuil, alertes actives et accus\'e de r\'eception.}
+  \label{fig:alerts}
+\end{figure}
+
+La page des alertes distingue les \emph{violations de mesure} (fait r\'eel) des
+\emph{avertissements de pr\'evision} (valeur pr\'edite), propose l'acquittement et
+affiche les r\`egles cr\'e\'ees avec leurs bornes et leur politique de
+notification.
+
+\section{Impression d'\'ecran : registre des mod\`eles}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.62\linewidth]{screenshots/models.png}
+  \caption{Registre des mod\`eles : 18 versions LSTM/TCN et leurs m\'etriques de test.}
+  \label{fig:models}
+\end{figure}
+
+Le registre pr\'esente les 18 versions d\'eployables (LSTM et TCN pour trois jeux
+de donn\'ees et trois fen\^etres), avec l'ordre des features, le scaler, la date
+d'entra\^inement et les m\'etriques du jeu de test. La banni\`ere rappelle que
+Persistence et Random Forest restent des comparaisons de recherche et ne sont pas
+d\'eployables.
+
+\section{Impressions d'\'ecran : import et sant\'e}
+
+\begin{figure}[H]
+  \centering
+  \begin{minipage}{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/import.png}
+    \caption{Import avec validation stricte.}
+    \label{fig:import}
+  \end{minipage}\hfill
+  \begin{minipage}{0.49\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{screenshots/health-fixed.png}
+    \caption{Page de sant\'e des d\'ependances.}
+    \label{fig:health}
+  \end{minipage}
+\end{figure}
+
+La page d'import guide la pr\'eparation d'un fichier (jeu de donn\'ees, sens
+physique, unit\'e, fr\'equence) et propose des mod\`eles pr\'e-remplis pour chaque
+source. La page de sant\'e affiche, pour chaque d\'ependance, la sonde interrog\'ee,
+son \'etat et ses d\'etails r\'eels.
+
+% =============================================================================
+\chapter{D\'eploiement et tests}
+\label{chap:devops}
+% =============================================================================
+
+\section{Docker Compose}
+
+L'ensemble du syst\`eme se lance depuis la racine du projet avec une seule
+commande. Le fichier \code{.env} (ignor\'e par Git) fournit les secrets ;
+\code{.env.example} sert de mod\`ele.
+
+\begin{lstlisting}[language=bash]
+cp .env.example .env                       # puis editer les mots de passe
+docker compose --env-file .env up -d --build
+# tableau de bord http://localhost:8080
+# Swagger :8081 :8082 :8083 - FastAPI docs :8000
+\end{lstlisting}
+
+Chaque service est construit par une image multi-\'etage
+(\code{maven:3.9-eclipse-temurin-21} pour les services Java,
+\code{python:3.12-slim} pour l'inf\'erence, \code{node} + \code{nginx} pour le
+frontal). Des \emph{health checks} ordonnent les d\'emarrages : PostgreSQL doit
+\^etre pr\^et avant les services Java, et le frontal avant d'\^etre expos\'e.
+
+\section{Int\'egration continue et tests}
+
+Les tests sont automatis\'es et ex\'ecutables sans base externe.
+
+\begin{table}[H]
+  \centering
+  \caption{Suites de tests.}
+  \label{tab:tests}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l c X@{}}
+    \toprule
+    \textbf{Composant} & \textbf{Tests} & \textbf{Commande} \\
+    \midrule
+    Services Java (H2) & 74 & \code{mvn test} sur les trois modules \\
+    ai-inference & 76 & \code{python -m pytest tests -q} \\
+    Frontend & 64 & \code{npm test}, \code{npm run build} \\
+    Recherche (inchang\'ee) & 40 & \code{python -m pytest tests} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\noindent
+Les tests couvrent notamment : la validation d'import et la gestion des trous
+temporels, les contrats REST entre services (mapping des charges utiles),
+la validation de fen\^etre, la d\'eduplication des alertes, l'\'equivalence
+num\'erique des artefacts et les helpers du frontal.
+
+\section{Reproductibilit\'e de l'inf\'erence}
+
+\begin{lstlisting}[language=bash]
+cd ai-inference
+python -m scripts.sync_artifacts verify         # integrite de la copie
+python -m scripts.verify_equivalence            # 18/18, ecart max 1.4e-7
+\end{lstlisting}
+
+\noindent
+Ces commandes garantissent que les artefacts servis en production sont
+bit-\`a-bit ceux du projet de recherche, et que la passe avant numpy co\"incide
+avec celle de PyTorch.
+
+% =============================================================================
+\chapter{Bilan et r\'esultats}
+\label{chap:bilan}
+% =============================================================================
+
+\section{Ex\'ecution r\'eelle de bout en bout}
+
+Le syst\`eme a \'et\'e ex\'ecut\'e contre une instance PostgreSQL r\'eelle, avec
+les trois jeux de donn\'ees et les vraies services. Le tableau~\ref{tab:run}
+r\'esume les r\'esultats observ\'es (issus des r\'eponses des APIs, non
+simul\'es).
+
+\begin{table}[H]
+  \centering
+  \caption{R\'esultats mesur\'es lors de l'ex\'ecution de bout en bout.}
+  \label{tab:run}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l X@{}}
+    \toprule
+    \textbf{\'Etape} & \textbf{R\'esultat observ\'e} \\
+    \midrule
+    Import & KIT 46\,026 lignes, USGS 3\,652, Jena 70\,129 $\rightarrow$ PostgreSQL (685\,963 observations) \\
+    Pr\'evision TCN-48 KIT (source SERIES) & 1\,573{,}64~m$^3$/h, 2{,}39~ms d'inf\'erence \\
+    Pr\'evision LSTM-48 KIT (source SERIES) & 1\,550{,}76~m$^3$/h, 6{,}44~ms d'inf\'erence \\
+    Backtest TCN-48 (avant le 01/03/2021) & 1\,357{,}37~m$^3$/h contre 1\,376{,}00 r\'eels : MAE 18{,}63, MAPE 1{,}35~\% \\
+    Alerte pr\'evision (1\,500/2\,000) & WARNING, 2 occurrences, d\'eduplic\'ee puis ACKNOWLEDGED \\
+    Alerte mesure (2\,000) & WARNING (mesure 2\,096{,}0~m$^3$/h) \\
+    Sant\'e & toutes les d\'ependances UP, 18 mod\`eles refl\'et\'es \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Limites et perspectives}
+
+\paragraph{Limites assum\'ees.} L'horizon est limit\'e \`a un pas ; le multi-pas
+n\'ecessiterait une r\'ecursion et un protocole de validation d\'edi\'e. La
+s\'ecurit\'e est de niveau d\'emonstration (HTTP~Basic en clair). Une seule
+instance PostgreSQL sert plusieurs sch\'emas. Le jeu Jena est un proxy
+m\'et\'eorologique. L'acc\`es USGS en direct est optionnel et mis en cache.
+
+\paragraph{Perspectives.} Ajouter des tests d'int\'egration Testcontainers pour
+PostgreSQL, g\'en\'eraliser l'authentification (OIDC, r\^oles par point
+d'entr\'ee), introduire une file de messages pour le flux
+pr\'evision $\rightarrow$ alerte, et \'etudier un protocole de validation
+rigoureux pour la pr\'evision multi-pas.
+
+\section{Apports p\'edagogiques du projet}
+
+\begin{itemize}
+  \item mise en \OE uvre concr\`ete des mod\`eles LSTM et TCN vus en cours dans
+        une cha\^ine de production ;
+  \item ma\^itrise de l'\'ecosyst\`eme Java EE (Spring Boot, JPA, Flyway,
+        Actuator) et de l'architecture microservices ;
+  \item s\'eparation nette entre le noyau scientifique (Python) et
+        l'application (Java/TypeScript), avec garantie d'\'equivalence num\'erique ;
+  \item d\'eploiement automate reproductible par conteneurs (Docker Compose) ;
+  \item culture de l'\emph{honn\^etet\'e} des r\'esultats : aucune valeur
+        invent\'ee, des m\'etriques par pr\'evision distingu\'ees des m\'etriques
+        de test.
+\end{itemize}
+
+% =============================================================================
+\chapter{Conclusion}
+\label{chap:conclusion}
+% =============================================================================
+
+\reporttitle{} d\'emontre qu'un travail de recherche en apprentissage profond
+(LSTM et TCN) peut \^etre transform\'e en application web exploitable sans
+revenir sur ses r\'esultats scientifiques. En isolant l'inf\'erence dans un
+service Python qui recharge les artefacts d'origine, en d\'ecoupant l'application
+en services Spring Boot ind\'ependants et en exposant le tout via un tableau de
+bord React, le projet couvre l'ensemble de la cha\^ine : de l'import de mesures
+valid\'ees jusqu'\`a la surveillance de seuils et \`a la comparaison r\'eel/pr\'evu.
+
+Les r\'esultats mesur\'es lors d'une ex\'ecution de bout en bout (pr\'evision TCN
+\`a 1\,573{,}64~m$^3$/h, MAPE de 1{,}35~\% sur un backtest) confirment que le
+syst\`eme fonctionne avec les vraies donn\'ees et les vrais mod\`eles. Les limites
+identifi\'ees (horizon d'un pas, s\'ecurit\'e de niveau d\'emonstration, instance
+unique) sont assum\'ees et document\'ees, et constituent des axes clairs
+d'\'evolution.
+
+Le projet a \'et\'e r\'ealis\'e par \textbf{AHMED BENIDAR}, \textbf{DANI MOHAMED}
+et \textbf{HAMZA SIMOU}. L'int\'egralit\'e du code est disponible sur
+\href{\githuburl}{\nolinkurl{\githuburl}}.
+
+% =============================================================================
+% Annexes
+% =============================================================================
+\appendix
+
+\chapter{D\'ep\^ot GitHub et ressources}
+\label{app:github}
+
+\begin{center}
+  \begin{tabular}{@{}lp{9cm}@{}}
+    \toprule
+    \textbf{Ressource} & \textbf{Adresse} \\
+    \midrule
+    D\'ep\^ot GitHub & \href{\githuburl}{\nolinkurl{\githuburl}} \\
+    Pr\'esentation en ligne & \href{\demourl}{\nolinkurl{\demourl}} \\
+    Rapport PDF & \code{report/rapport-de-realisation.pdf} \\
+    Documentation & \code{docs/} (architecture, API, sch\'ema, d\'eploiement, d\'emo) \\
+    Captures d'\'ecran & \code{docs/screenshots/} \\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+\medskip
+\noindent
+Tous les \'el\'ements du projet (code, tests, documentation et rapport) sont
+versionn\'es sur GitHub. Le d\'ep\^ot est accessible \`a l'adresse
+\href{\githuburl}{\nolinkurl{\githuburl}} et peut \^etre clon\'e avec :
+
+\begin{lstlisting}[language=bash]
+git clone https://github.com/danimohamed/AquaSmart.git
+\end{lstlisting}
+
+\chapter{Liste des points d'entr\'ee de l'API}
+
+\begin{table}[H]
+  \centering
+  \caption{Points d'entr\'ee principaux par service.}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l X@{}}
+    \toprule
+    \textbf{Service} & \textbf{M\'ethode et route} & \textbf{R\^ole} \\
+    \midrule
+    measurement & \code{POST /api/data/import} & Import CSV/JSON valid\'e \\
+                & \code{GET /api/series} & Catalogue des s\'eries \\
+                & \code{GET /api/series/\{id\}/window} & Fen\^etre d'historique \\
+                & \code{GET /api/series/\{id\}/statistics} & Statistiques \\
+    \midrule
+    forecast & \code{POST /api/predictions} & Pr\'evision \`a un pas \\
+             & \code{GET /api/predictions/\{id\}/comparison} & MAE / RMSE / MAPE \\
+             & \code{GET /api/models} & Registre des mod\`eles \\
+             & \code{GET /api/health} & Sant\'e agr\'eg\'ee \\
+    \midrule
+    alert & \code{POST /api/alerts/rules} & Cr\'eation d'une r\`egle \\
+          & \code{GET /api/alerts} & Historique des alertes \\
+          & \code{PATCH /api/alerts/\{id\}/acknowledge} & Accus\'e de r\'eception \\
+          & \code{GET /api/alerts/summary} & Compteurs du tableau de bord \\
+    \midrule
+    ai-inference & \code{POST /predict} & Passe avant numpy \\
+                 & \code{GET /models} & Catalogue des artefacts \\
+                 & \code{GET /health} & Sant\'e du service \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\chapter{Principales commandes du projet}
+
+\begin{lstlisting}[language=bash]
+# 1. Construire et lancer toute la pile
+cp .env.example .env
+docker compose --env-file .env up -d --build
+
+# 2. Tester les services Java (H2, sans Docker)
+cd backend
+mvn -B -pl ../measurement-service,../forecast-service,../alert-service -am test
+
+# 3. Tester le service d'inference (integre + equivalence)
+cd ai-inference
+python -m pytest tests -q
+python -m scripts.sync_artifacts verify
+python -m scripts.verify_equivalence
+
+# 4. Tester et construire le frontal
+cd frontend
+npm ci && npm test && npm run build
+\end{lstlisting}
+
+\end{document}
+
