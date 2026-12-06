@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:alert;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: true
+    schemas: alert
+    default-schema: alert
+    locations: classpath:db/h2,classpath:db/migration
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: alert
+        dialect: org.hibernate.dialect.H2Dialect
+
+aquasmart:
+  security:
+    user: tester
+    password: tester
+    admin-user: operator
+    admin-password: operator
+  clients:
+    measurement:
+      base-url: http://measurement-service.test
+    forecast:
+      base-url: http://forecast-service.test
+  alerts:
+    poll-enabled: false
+    notifier:
+      console-enabled: false

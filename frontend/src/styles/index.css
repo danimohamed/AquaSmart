@@ -1,0 +1,220 @@
+/*
+ * AquaSmart design tokens (Tailwind v4, CSS-first configuration).
+ *
+ * Palette: deep ocean teals + warm sand neutrals. Backgrounds and text follow
+ * semantic variables so that light/dark share the same component classes.
+ * Contrast: text pairs are >= 7:1 (AAA) on their surfaces; accent pairs >= 4.5:1.
+ */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-teal-50: #ecfdfb;
+  --color-teal-100: #ccfbf2;
+  --color-teal-200: #9af0e5;
+  --color-teal-300: #5ee0d2;
+  --color-teal-400: #2dc6ba;
+  --color-teal-500: #14a59d;
+  --color-teal-600: #0a857f;
+  --color-teal-700: #0c6a67;
+  --color-teal-800: #0e5452;
+  --color-teal-900: #113f3e;
+  --color-teal-950: #052626;
+
+  --color-cyan-400: #2dd4de;
+  --color-cyan-500: #0eb8c4;
+  --color-cyan-600: #078b96;
+
+  --color-sand-50: #faf7f2;
+  --color-sand-100: #f4efe5;
+  --color-sand-200: #e9e0d0;
+  --color-sand-300: #d9cbb4;
+  --color-sand-400: #bda98a;
+  --color-sand-500: #a08967;
+  --color-sand-600: #867053;
+  --color-sand-700: #6b5843;
+  --color-sand-800: #4d3f31;
+  --color-sand-900: #332a21;
+
+  --color-abyss-950: #041a1c;
+  --color-abyss-900: #062428;
+  --color-abyss-850: #082c31;
+  --color-abyss-800: #0b353b;
+  --color-abyss-700: #114349;
+
+  --color-amber-500: #e3a008;
+  --color-amber-300: #f7c948;
+  --color-amber-900: #6b4a00;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --bg: var(--color-sand-50);
+    --bg-elevated: #ffffff;
+    --bg-subtle: var(--color-sand-100);
+    --bg-inset: var(--color-sand-200);
+    --text: var(--color-abyss-950);
+    --text-muted: var(--color-sand-700);
+    --text-subtle: var(--color-sand-600);
+    --border: var(--color-sand-300);
+    --border-strong: var(--color-sand-400);
+    --accent: var(--color-teal-700);
+    --accent-hover: var(--color-teal-800);
+    --accent-contrast: #ffffff;
+    --accent-soft: var(--color-teal-100);
+    --accent-soft-text: var(--color-teal-900);
+    --focus: var(--color-cyan-600);
+    --chart-grid: #e2d9c9;
+    --chart-1: var(--color-teal-700);
+    --chart-2: #b3591b;
+    --chart-3: #4f5ea8;
+    --chart-4: #8a3b6b;
+    --danger: #a31515;
+    --danger-soft: #fde8e8;
+    --danger-text: #7a0f0f;
+    --warning: #8a5a00;
+    --warning-soft: #fdf1d6;
+    --warning-text: #6b4600;
+    --success: #146c43;
+    --success-soft: #dcf5e7;
+    --success-text: #0c4a2d;
+    --info: var(--color-teal-800);
+    --info-soft: var(--color-teal-100);
+    --info-text: var(--color-teal-900);
+    --shadow: 0 1px 2px rgb(51 42 33 / 0.06), 0 8px 24px -12px rgb(51 42 33 / 0.18);
+  }
+
+  .dark {
+    color-scheme: dark;
+    --bg: var(--color-abyss-950);
+    --bg-elevated: var(--color-abyss-900);
+    --bg-subtle: var(--color-abyss-850);
+    --bg-inset: var(--color-abyss-800);
+    --text: #eef6f5;
+    --text-muted: #a9c2c0;
+    --text-subtle: #86a3a1;
+    --border: #1d474d;
+    --border-strong: #2a6067;
+    --accent: var(--color-teal-300);
+    --accent-hover: var(--color-teal-200);
+    --accent-contrast: #041a1c;
+    --accent-soft: #0d3c3d;
+    --accent-soft-text: var(--color-teal-100);
+    --focus: var(--color-cyan-400);
+    --chart-grid: #163a3f;
+    --chart-1: var(--color-teal-300);
+    --chart-2: #f08a3c;
+    --chart-3: #9aa8f0;
+    --chart-4: #e09ac4;
+    --danger: #ff8a8a;
+    --danger-soft: #3b1414;
+    --danger-text: #ffcccc;
+    --warning: #f7c948;
+    --warning-soft: #3a2b06;
+    --warning-text: #ffe6a3;
+    --success: #5ee0a8;
+    --success-soft: #0c3322;
+    --success-text: #bdf5d6;
+    --info: var(--color-teal-200);
+    --info-soft: #0d3c3d;
+    --info-text: var(--color-teal-50);
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 12px 32px -16px rgb(0 0 0 / 0.7);
+  }
+
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "cv11", "ss01";
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: var(--accent-soft);
+    color: var(--accent-soft-text);
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .surface {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+  }
+
+  .surface-subtle {
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .muted {
+    color: var(--text-muted);
+  }
+
+  .subtle {
+    color: var(--text-subtle);
+  }
+
+  .link {
+    color: var(--accent);
+    text-underline-offset: 3px;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  .link:hover {
+    color: var(--accent-hover);
+  }
+
+  .skeleton {
+    background: linear-gradient(100deg, var(--bg-inset) 30%, var(--bg-subtle) 50%, var(--bg-inset) 70%);
+    background-size: 200% 100%;
+    animation: skeleton-shimmer 1.4s ease-in-out infinite;
+    border-radius: 6px;
+  }
+
+  .chart-tooltip {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow);
+    font-size: 12px;
+    color: var(--text);
+  }
+}
+
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Keep the page static: no shimmer, no spinners or chart transitions. */
+  .skeleton,
+  .animate-spin {
+    animation: none !important;
+  }
+}

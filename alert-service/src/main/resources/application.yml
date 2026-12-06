@@ -1,0 +1,75 @@
+server:
+  port: ${SERVER_PORT:8083}
+  shutdown: graceful
+
+spring:
+  application:
+    name: alert-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/aquasmart}
+    username: ${SPRING_DATASOURCE_USERNAME:aquasmart}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: alert
+  flyway:
+    enabled: true
+    schemas: alert
+    default-schema: alert
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+aquasmart:
+  service:
+    name: alert-service
+    description: Threshold rules, alert evaluation, deduplication, acknowledgement and notifications
+    version: 1.0.0
+  security:
+    user: ${AQUASMART_API_USER:viewer}
+    password: ${AQUASMART_API_PASSWORD:}
+    admin-user: ${AQUASMART_API_ADMIN_USER:operator}
+    admin-password: ${AQUASMART_API_ADMIN_PASSWORD:}
+  http:
+    connect-timeout-ms: ${AQUASMART_HTTP_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${AQUASMART_HTTP_READ_TIMEOUT_MS:30000}
+  clients:
+    measurement:
+      base-url: ${MEASUREMENT_SERVICE_URL:http://localhost:8081}
+      username: ${MEASUREMENT_SERVICE_USER:${AQUASMART_API_USER:viewer}}
+      password: ${MEASUREMENT_SERVICE_PASSWORD:${AQUASMART_API_PASSWORD:}}
+    forecast:
+      base-url: ${FORECAST_SERVICE_URL:http://localhost:8082}
+      username: ${FORECAST_SERVICE_USER:${AQUASMART_API_USER:viewer}}
+      password: ${FORECAST_SERVICE_PASSWORD:${AQUASMART_API_PASSWORD:}}
+  alerts:
+    # Background evaluation of new forecasts (the forecast-service also pushes
+    # an evaluation after every stored prediction).
+    poll-enabled: ${ALERT_POLL_ENABLED:true}
+    poll-interval-ms: ${ALERT_POLL_INTERVAL_MS:60000}
+    poll-window-minutes: ${ALERT_POLL_WINDOW_MINUTES:30}
+    # Re-surfacing of an ongoing violation (the same dedup key) after it was
+    # acknowledged: 0 disables it.
+    dedup-suppress-hours: ${ALERT_DEDUP_SUPPRESS_HOURS:12}
+    notifier:
+      console-enabled: ${ALERT_NOTIFIER_CONSOLE:true}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

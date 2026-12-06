@@ -1,0 +1,67 @@
+server:
+  port: ${SERVER_PORT:8081}
+  shutdown: graceful
+
+spring:
+  application:
+    name: measurement-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/aquasmart}
+    username: ${SPRING_DATASOURCE_USERNAME:aquasmart}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    hikari:
+      # Each service owns its schema but sizes its own pool: four Java services
+      # multiplied by the Postgres default (10) would exhaust max_connections=100.
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: measurement
+        jdbc:
+          batch_size: 500
+          order_inserts: true
+        query:
+          in_clause_parameter_padding: true
+  flyway:
+    enabled: true
+    schemas: measurement
+    default-schema: measurement
+    locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: ${IMPORT_MAX_FILE_SIZE:25MB}
+      max-request-size: ${IMPORT_MAX_FILE_SIZE:25MB}
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+
+aquasmart:
+  service:
+    name: measurement-service
+    description: CSV/JSON import, validation, series metadata and observation queries
+    version: 1.0.0
+  security:
+    user: ${AQUASMART_API_USER:viewer}
+    password: ${AQUASMART_API_PASSWORD:}
+    admin-user: ${AQUASMART_API_ADMIN_USER:operator}
+    admin-password: ${AQUASMART_API_ADMIN_PASSWORD:}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

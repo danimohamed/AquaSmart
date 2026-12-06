@@ -1,0 +1,12 @@
+# Build context: service directory
+#   docker build -f ai-inference/Dockerfile .            (context: project root)
+# The image embeds artifacts/ (~7 MB) and reference/ (~3.5 MB); raw research
+# data (data/raw, results/) is never copied.
+cache/
+artifacts/live_cache/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.pytest_live_cache/
+tests/
+*.tmp

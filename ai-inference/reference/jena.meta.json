@@ -1,0 +1,43 @@
+{
+  "dataset": "jena",
+  "dataset_name": "Jena Climate (MPI-BGC)",
+  "reference_version": 1,
+  "built_at": "2026-12-04T13:11:38+00:00",
+  "rows": 70129,
+  "start": "2009-01-01T00:00:00",
+  "end": "2017-01-01T00:00:00",
+  "step_minutes": 60.0,
+  "frequency": "1h",
+  "features": [
+    "T (degC)",
+    "Tdew (degC)",
+    "rh (%)",
+    "VPmax (mbar)",
+    "VPact (mbar)",
+    "sh (g/kg)",
+    "p (mbar)"
+  ],
+  "feature_units": {
+    "T (degC)": "degC",
+    "Tdew (degC)": "degC",
+    "rh (%)": "%",
+    "VPmax (mbar)": "mbar",
+    "VPact (mbar)": "mbar",
+    "sh (g/kg)": "g/kg",
+    "p (mbar)": "mbar"
+  },
+  "target": "T (degC)",
+  "target_unit": "degC",
+  "file": "jena.parquet",
+  "file_bytes": 2362622,
+  "values_sha256": "fd4e6560e68e520079561d374268c07393d0a205ad926a2ff6f71707299bf916",
+  "provenance": {
+    "source": "processed hourly series produced by src/data/preprocessing.prepare_data",
+    "source_file": "data/processed/jena_hourly_processed.parquet",
+    "source_sha256": "354b7379b41726f76e59fccb5cae61821f95c4a1968735e8a258e8cf4d6e905f",
+    "rebuild": "clean_series + resample_series on data/jena_10min_research_loader.parquet",
+    "source_url": "https://www.bgc-jena.mpg.de/wetter/",
+    "cleaning": "10-min observations aggregated to hourly means (src/data/preprocessing.resample_series)",
+    "resample_minutes": 60
+  }
+}

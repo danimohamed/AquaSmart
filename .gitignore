@@ -1,0 +1,37 @@
+# AquaSmart — application (microservices + dashboard)
+
+# ---- Secrets / local environment (never commit real credentials) ----
+.env
+.env.*
+!.env.example
+**/.env
+!**/.env.example
+
+# ---- Java / Maven (every service keeps its own target/) ----
+**/target/
+*.class
+
+# ---- Node / frontend ----
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+npm-debug.log*
+
+# ---- Python service ----
+ai-inference/exports/
+ai-inference/.venv/
+ai-inference/.pytest_cache/
+ai-inference/.pytest_live_cache/
+ai-inference/cache/
+__pycache__/
+*.py[cod]
+
+# ---- Local runtime data (Docker volumes, e2e run artefacts) ----
+infrastructure/data/
+infrastructure/e2e-artifacts/
+
+# ---- Logs / OS ----
+*.log
+.DS_Store
+Thumbs.db

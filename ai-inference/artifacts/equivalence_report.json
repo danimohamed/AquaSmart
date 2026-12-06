@@ -1,0 +1,362 @@
+{
+  "generated_at": "2026-12-04T01:16:44+00:00",
+  "tools": {
+    "python": "3.13.14",
+    "torch": "2.9.0+cpu",
+    "numpy": "2.3.4"
+  },
+  "tolerances": {
+    "network_abs": 0.0001,
+    "stored_predictions": "0.01 x max(1, target std)"
+  },
+  "summary": {
+    "models": 18,
+    "passed": 18,
+    "failed": 0
+  },
+  "passed": true,
+  "results": [
+    {
+      "id": "lstm-instructor-seq24-v1",
+      "checkpoint": "results/multidataset/instructor/checkpoints/lstm_seq24.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 1.4445895635262218e-07,
+      "max_abs_diff_target": "0.000147 m3/h",
+      "max_abs_diff_stored_csv": "0.000392 m3/h",
+      "stored_csv": "results/multidataset/instructor/predictions/predictions_lstm_seq24.csv",
+      "stored_csv_matches": 23,
+      "target_tolerance": 10.322433399586169,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "tcn-instructor-seq24-v1",
+      "checkpoint": "results/multidataset/instructor/checkpoints/tcn_seq24.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 2.0005672229927995e-07,
+      "max_abs_diff_target": "0.000203 m3/h",
+      "max_abs_diff_stored_csv": "0.000304 m3/h",
+      "stored_csv": "results/multidataset/instructor/predictions/predictions_tcn_seq24.csv",
+      "stored_csv_matches": 24,
+      "target_tolerance": 10.322433399586169,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "lstm-instructor-seq48-v1",
+      "checkpoint": "results/multidataset/instructor/checkpoints/lstm_seq48.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 2.804328671501821e-07,
+      "max_abs_diff_target": "0.000285 m3/h",
+      "max_abs_diff_stored_csv": "0.000567 m3/h",
+      "stored_csv": "results/multidataset/instructor/predictions/predictions_lstm_seq48.csv",
+      "stored_csv_matches": 28,
+      "target_tolerance": 10.322433399586169,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "tcn-instructor-seq48-v1",
+      "checkpoint": "results/multidataset/instructor/checkpoints/tcn_seq48.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 1.5752739845886765e-07,
+      "max_abs_diff_target": "0.000160 m3/h",
+      "max_abs_diff_stored_csv": "0.000269 m3/h",
+      "stored_csv": "results/multidataset/instructor/predictions/predictions_tcn_seq48.csv",
+      "stored_csv_matches": 27,
+      "target_tolerance": 10.322433399586169,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "lstm-instructor-seq72-v1",
+      "checkpoint": "results/multidataset/instructor/checkpoints/lstm_seq72.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 2.88578182239263e-07,
+      "max_abs_diff_target": "0.000293 m3/h",
+      "max_abs_diff_stored_csv": "0.000280 m3/h",
+      "stored_csv": "results/multidataset/instructor/predictions/predictions_lstm_seq72.csv",
+      "stored_csv_matches": 26,
+      "target_tolerance": 10.322433399586169,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "tcn-instructor-seq72-v1",
+      "checkpoint": "results/multidataset/instructor/checkpoints/tcn_seq72.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 1.0736265054767102e-07,
+      "max_abs_diff_target": "0.000109 m3/h",
+      "max_abs_diff_stored_csv": "0.000312 m3/h",
+      "stored_csv": "results/multidataset/instructor/predictions/predictions_tcn_seq72.csv",
+      "stored_csv_matches": 28,
+      "target_tolerance": 10.322433399586169,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "lstm-jena-seq24-v1",
+      "checkpoint": "results/checkpoints/lstm_seq24.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 1.5245877538205832e-07,
+      "max_abs_diff_target": "0.000001 degC",
+      "max_abs_diff_stored_csv": "0.000002 degC",
+      "stored_csv": "results/predictions/predictions_lstm_seq24.csv",
+      "stored_csv_matches": 34,
+      "target_tolerance": 0.08409572989309988,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "tcn-jena-seq24-v1",
+      "checkpoint": "results/checkpoints/tcn_seq24.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 1.2519655134823893e-07,
+      "max_abs_diff_target": "0.000001 degC",
+      "max_abs_diff_stored_csv": "0.000001 degC",
+      "stored_csv": "results/predictions/predictions_tcn_seq24.csv",
+      "stored_csv_matches": 34,
+      "target_tolerance": 0.08409572989309988,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "lstm-jena-seq48-v1",
+      "checkpoint": "results/checkpoints/lstm_seq48.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 2.0842025749701065e-07,
+      "max_abs_diff_target": "0.000002 degC",
+      "max_abs_diff_stored_csv": "0.000001 degC",
+      "stored_csv": "results/predictions/predictions_lstm_seq48.csv",
+      "stored_csv_matches": 34,
+      "target_tolerance": 0.08409572989309988,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "tcn-jena-seq48-v1",
+      "checkpoint": "results/checkpoints/tcn_seq48.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 1.5924960949931233e-07,
+      "max_abs_diff_target": "0.000001 degC",
+      "max_abs_diff_stored_csv": "0.000002 degC",
+      "stored_csv": "results/predictions/predictions_tcn_seq48.csv",
+      "stored_csv_matches": 34,
+      "target_tolerance": 0.08409572989309988,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "lstm-jena-seq72-v1",
+      "checkpoint": "results/checkpoints/lstm_seq72.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 1.6821189485760613e-07,
+      "max_abs_diff_target": "0.000001 degC",
+      "max_abs_diff_stored_csv": "0.000002 degC",
+      "stored_csv": "results/predictions/predictions_lstm_seq72.csv",
+      "stored_csv_matches": 34,
+      "target_tolerance": 0.08409572989309988,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "tcn-jena-seq72-v1",
+      "checkpoint": "results/checkpoints/tcn_seq72.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 1.233867195082894e-07,
+      "max_abs_diff_target": "0.000001 degC",
+      "max_abs_diff_stored_csv": "0.000001 degC",
+      "stored_csv": "results/predictions/predictions_tcn_seq72.csv",
+      "stored_csv_matches": 34,
+      "target_tolerance": 0.08409572989309988,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "lstm-usgs-seq24-v1",
+      "checkpoint": "results/multidataset/usgs/checkpoints/lstm_seq24.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 3.709260392170677e-07,
+      "max_abs_diff_target": "0.005763 ft3/s",
+      "max_abs_diff_stored_csv": "0.007412 ft3/s",
+      "stored_csv": "results/multidataset/usgs/predictions/predictions_lstm_seq24.csv",
+      "stored_csv_matches": 24,
+      "target_tolerance": 164.8472792637702,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "tcn-usgs-seq24-v1",
+      "checkpoint": "results/multidataset/usgs/checkpoints/tcn_seq24.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 2.990842455918852e-07,
+      "max_abs_diff_target": "0.004646 ft3/s",
+      "max_abs_diff_stored_csv": "0.005659 ft3/s",
+      "stored_csv": "results/multidataset/usgs/predictions/predictions_tcn_seq24.csv",
+      "stored_csv_matches": 19,
+      "target_tolerance": 164.8472792637702,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "lstm-usgs-seq48-v1",
+      "checkpoint": "results/multidataset/usgs/checkpoints/lstm_seq48.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 2.9157011294245194e-07,
+      "max_abs_diff_target": "0.004530 ft3/s",
+      "max_abs_diff_stored_csv": "0.006580 ft3/s",
+      "stored_csv": "results/multidataset/usgs/predictions/predictions_lstm_seq48.csv",
+      "stored_csv_matches": 13,
+      "target_tolerance": 164.8472792637702,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "tcn-usgs-seq48-v1",
+      "checkpoint": "results/multidataset/usgs/checkpoints/tcn_seq48.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 1.9370998849410626e-07,
+      "max_abs_diff_target": "0.003009 ft3/s",
+      "max_abs_diff_stored_csv": "0.002860 ft3/s",
+      "stored_csv": "results/multidataset/usgs/predictions/predictions_tcn_seq48.csv",
+      "stored_csv_matches": 17,
+      "target_tolerance": 164.8472792637702,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "lstm-usgs-seq72-v1",
+      "checkpoint": "results/multidataset/usgs/checkpoints/lstm_seq72.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 3.551985976457672e-07,
+      "max_abs_diff_target": "0.005518 ft3/s",
+      "max_abs_diff_stored_csv": "0.006649 ft3/s",
+      "stored_csv": "results/multidataset/usgs/predictions/predictions_lstm_seq72.csv",
+      "stored_csv_matches": 17,
+      "target_tolerance": 164.8472792637702,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    },
+    {
+      "id": "tcn-usgs-seq72-v1",
+      "checkpoint": "results/multidataset/usgs/checkpoints/tcn_seq72.pt",
+      "windows": 35,
+      "lossless_npz": true,
+      "max_abs_diff_network": 4.35679359256369e-07,
+      "max_abs_diff_target": "0.006769 ft3/s",
+      "max_abs_diff_stored_csv": "0.004668 ft3/s",
+      "stored_csv": "results/multidataset/usgs/predictions/predictions_tcn_seq72.csv",
+      "stored_csv_matches": 23,
+      "target_tolerance": 164.8472792637702,
+      "checks": {
+        "artifact_lossless": true,
+        "numpy_vs_torch_network": true,
+        "numpy_vs_torch_target_units": true,
+        "numpy_vs_stored_csv": true
+      },
+      "passed": true
+    }
+  ]
+}

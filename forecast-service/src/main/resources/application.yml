@@ -1,0 +1,78 @@
+server:
+  port: ${SERVER_PORT:8082}
+  shutdown: graceful
+
+spring:
+  application:
+    name: forecast-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/aquasmart}
+    username: ${SPRING_DATASOURCE_USERNAME:aquasmart}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+      connection-timeout: 5000
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: forecast
+        jdbc:
+          batch_size: 100
+  flyway:
+    enabled: true
+    schemas: forecast
+    default-schema: forecast
+    locations: classpath:db/migration
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: when-authorized
+
+aquasmart:
+  service:
+    name: forecast-service
+    description: Forecast orchestration, input-window validation, ai-inference calls and prediction archive
+    version: 1.0.0
+  security:
+    user: ${AQUASMART_API_USER:viewer}
+    password: ${AQUASMART_API_PASSWORD:}
+    admin-user: ${AQUASMART_API_ADMIN_USER:operator}
+    admin-password: ${AQUASMART_API_ADMIN_PASSWORD:}
+  http:
+    connect-timeout-ms: ${AQUASMART_HTTP_CONNECT_TIMEOUT_MS:2000}
+    read-timeout-ms: ${AQUASMART_HTTP_READ_TIMEOUT_MS:60000}
+  clients:
+    measurement:
+      base-url: ${MEASUREMENT_SERVICE_URL:http://localhost:8081}
+      username: ${MEASUREMENT_SERVICE_USER:${AQUASMART_API_USER:viewer}}
+      password: ${MEASUREMENT_SERVICE_PASSWORD:${AQUASMART_API_PASSWORD:}}
+    inference:
+      base-url: ${AI_INFERENCE_URL:http://localhost:8000}
+      timeout-ms: ${AI_INFERENCE_TIMEOUT_MS:60000}
+    alert:
+      base-url: ${ALERT_SERVICE_URL:http://localhost:8083}
+      username: ${ALERT_SERVICE_USER:${AQUASMART_API_ADMIN_USER:operator}}
+      password: ${ALERT_SERVICE_PASSWORD:${AQUASMART_API_ADMIN_PASSWORD:}}
+      enabled: ${ALERT_SERVICE_ENABLED:true}
+  forecast:
+    default-model: ${FORECAST_DEFAULT_MODEL:lstm}
+    default-sequence-length: ${FORECAST_DEFAULT_SEQUENCE_LENGTH:48}
+    default-source: ${FORECAST_DEFAULT_SOURCE:snapshot}
+    max-window-rows-scan: 5000
+  registry:
+    import-on-startup: ${FORECAST_REGISTRY_IMPORT:true}
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

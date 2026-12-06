@@ -1,0 +1,40 @@
+{
+  "dataset": "usgs",
+  "dataset_name": "USGS NWIS — Potomac River at Little Falls (01646500)",
+  "reference_version": 1,
+  "built_at": "2026-12-04T13:11:38+00:00",
+  "rows": 3652,
+  "start": "2010-01-01T00:00:00",
+  "end": "2019-12-31T00:00:00",
+  "step_minutes": 1440.0,
+  "frequency": "1D",
+  "features": [
+    "Discharge (ft3/s)",
+    "Water temp (degC)",
+    "Specific conductance (uS/cm)"
+  ],
+  "feature_units": {
+    "Discharge (ft3/s)": "ft3/s",
+    "Water temp (degC)": "degC",
+    "Specific conductance (uS/cm)": "uS/cm"
+  },
+  "target": "Discharge (ft3/s)",
+  "target_unit": "ft3/s",
+  "file": "usgs.parquet",
+  "file_bytes": 56866,
+  "values_sha256": "329429be79e53f6b1afad96525aa1eb143d9ab84383387de1255a46c89c29580",
+  "provenance": {
+    "source": "USGS NWIS daily values (RDB -> CSV)",
+    "source_url": "https://waterdata.usgs.gov/nwis/",
+    "source_file": "data/raw/usgs/usgs_01646500_daily.csv",
+    "source_sha256": "cb3e12608573c1bc4295eb9982e941715c98910b6d29f51dc5700763663447d7",
+    "site_id": "01646500",
+    "parameters": {
+      "discharge": "00060",
+      "water_temperature": "00010",
+      "specific_conductance": "00095"
+    },
+    "cleaning": "ffill + dropna (src/data/registry.load_usgs); trailing unobserved dates trimmed",
+    "rows_repaired_by_ffill": 187
+  }
+}

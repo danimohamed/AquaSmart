@@ -1,0 +1,1806 @@
+{
+  "registry_version": 1,
+  "generated_at": "2026-12-04T00:33:27+00:00",
+  "generator": {
+    "tool": "scripts/build_registry.py",
+    "python": "3.13.14",
+    "refit_scalers": true
+  },
+  "datasets": {
+    "jena": {
+      "key": "jena",
+      "name": "Jena Climate (MPI-BGC)",
+      "kind": "meteorological proxy",
+      "is_proxy": true,
+      "is_water_consumption": false,
+      "unit": "degC",
+      "target": "T (degC)",
+      "target_unit": "degC",
+      "step_minutes": 60.0,
+      "frequency": "1h",
+      "features": [
+        "T (degC)",
+        "Tdew (degC)",
+        "rh (%)",
+        "VPmax (mbar)",
+        "VPact (mbar)",
+        "sh (g/kg)",
+        "p (mbar)"
+      ],
+      "feature_units": {
+        "T (degC)": "degC",
+        "Tdew (degC)": "degC",
+        "rh (%)": "%",
+        "VPmax (mbar)": "mbar",
+        "VPact (mbar)": "mbar",
+        "sh (g/kg)": "g/kg",
+        "p (mbar)": "mbar"
+      },
+      "source_url": "https://www.bgc-jena.mpg.de/wetter/",
+      "citation": "Jena Climate dataset (Max Planck Institute for Biogeochemistry), Keras time-series example.",
+      "doi": "",
+      "licence": "",
+      "notes": "Reference dataset: weather at the Jena MPI-BGC site. NOT water consumption."
+    },
+    "usgs": {
+      "key": "usgs",
+      "name": "USGS NWIS — Potomac River at Little Falls (01646500)",
+      "kind": "hydrological observation",
+      "is_proxy": false,
+      "is_water_consumption": false,
+      "unit": "ft3/s",
+      "target": "Discharge (ft3/s)",
+      "target_unit": "ft3/s",
+      "step_minutes": 1440.0,
+      "frequency": "1D",
+      "features": [
+        "Discharge (ft3/s)",
+        "Water temp (degC)",
+        "Specific conductance (uS/cm)"
+      ],
+      "feature_units": {
+        "Discharge (ft3/s)": "ft3/s",
+        "Water temp (degC)": "degC",
+        "Specific conductance (uS/cm)": "uS/cm"
+      },
+      "source_url": "https://waterdata.usgs.gov/nwis/",
+      "citation": "USGS National Water Information System (NWIS), site 01646500, daily values.",
+      "doi": "",
+      "licence": "",
+      "notes": "Daily mean values. The live source is USGS NWIS (same URL used by src/data/usgs.py)."
+    },
+    "instructor": {
+      "key": "instructor",
+      "name": "Hourly Water Demand of a Mixed District (KIT / Siemens AG)",
+      "kind": "water consumption (real supply network)",
+      "is_proxy": false,
+      "is_water_consumption": true,
+      "unit": "m3",
+      "target": "Consumption",
+      "target_unit": "m3/h",
+      "step_minutes": 60.0,
+      "frequency": "1h",
+      "features": [
+        "Consumption",
+        "Temperature",
+        "Rain",
+        "Sun"
+      ],
+      "feature_units": {
+        "Consumption": "m3/h",
+        "Temperature": "degC",
+        "Rain": "mm/h",
+        "Sun": "h/h"
+      },
+      "source_url": "https://zenodo.org/records/11045013",
+      "citation": "Hourly Water Demand of a Mixed District Recorded by Supplier. Zenodo. https://doi.org/10.5281/zenodo.11045013",
+      "doi": "10.5281/zenodo.11045013",
+      "licence": "CC-BY-4.0",
+      "notes": "Only dataset whose physical meaning is actual water consumption."
+    }
+  },
+  "train_statistics": {
+    "instructor": {
+      "rows": 32218,
+      "mean": [
+        2250.7625584388984,
+        11.18657427524986,
+        0.03870507169905022,
+        1.7717425041902042
+      ],
+      "scale": [
+        1014.5237649808475,
+        7.942934888179921,
+        0.3167639493023239,
+        2.9571682945511495
+      ],
+      "values_sha256": "a84f2783638eaff21f926b3e7d8c45a72dd9b3ef21799a310abb339f5f868d15"
+    },
+    "jena": {
+      "rows": 49090,
+      "mean": [
+        9.10956050112039,
+        4.609847443471176,
+        75.94247346370612,
+        13.354347932369118,
+        9.364891525768996,
+        5.918537305629116,
+        988.6604656005976
+      ],
+      "scale": [
+        8.644982432863287,
+        6.974468993735919,
+        16.460460291600764,
+        7.677837107031985,
+        4.210399243868863,
+        2.67259156381134,
+        8.291157383881163
+      ],
+      "values_sha256": "3486faa9addb8ee5ee462997a36091685009b8f165691a3e1c649d73704acf2c"
+    },
+    "usgs": {
+      "rows": 2556,
+      "mean": [
+        11515.770735524256,
+        15.677621283255085,
+        332.3536776212833
+      ],
+      "scale": [
+        15535.5823392237,
+        9.725648936541733,
+        71.58460274615531
+      ],
+      "values_sha256": "d83eb94374ebfe0efcf3f2006cf04f512e0ae8b5ac04d47d766ea0770e0857b9"
+    }
+  },
+  "skipped": [],
+  "entries": [
+    {
+      "id": "lstm-instructor-seq24-v1",
+      "name": "LSTM",
+      "dataset": "instructor",
+      "dataset_name": "Hourly Water Demand of a Mixed District (KIT / Siemens AG)",
+      "dataset_kind": "water consumption (real supply network)",
+      "is_proxy": false,
+      "is_water_consumption": true,
+      "architecture": "1-layer LSTM (hidden=64, batch_first) -> last timestep -> Linear(64, 1); input 4 features.",
+      "params": {
+        "hidden_size": 64,
+        "num_layers": 1,
+        "dropout": 0.2,
+        "learning_rate": 0.001,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 24,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Consumption",
+        "Temperature",
+        "Rain",
+        "Sun"
+      ],
+      "feature_units": {
+        "Consumption": "m3/h",
+        "Temperature": "degC",
+        "Rain": "mm/h",
+        "Sun": "h/h"
+      },
+      "target": "Consumption",
+      "target_unit": "m3/h",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          2250.7625584388984,
+          11.18657427524986,
+          0.03870507169905022,
+          1.7717425041902042
+        ],
+        "scale": [
+          1014.5237649808475,
+          7.942934888179921,
+          0.3167639493023239,
+          2.9571682945511495
+        ],
+        "source": "training-run",
+        "data_sha256": "a84f2783638eaff21f926b3e7d8c45a72dd9b3ef21799a310abb339f5f868d15",
+        "train_rows": 32218
+      },
+      "checkpoint_path": "results/multidataset/instructor/checkpoints/lstm_seq24.pt",
+      "checkpoint_sha256": "7b61d2dce1d0dbfcdeed7af82031a92042eadb68b07680ffc586e7445aff5b8e",
+      "artifact": "models/lstm-instructor-seq24-v1.npz",
+      "artifact_sha256": "66b55bb7adb71648531e9a37bf9c7f02fe9bc7d1fb40a717d344c7bb30d95311",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 197.46730041503906,
+        "rmse": 269.56048583984375,
+        "r2": 0.9386211633682251
+      },
+      "trained_at": "2026-12-02T15:50:24+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2016-01-01T00:00:00",
+          "reference_end": "2021-04-01T23:00:00",
+          "reference_rows": 46026,
+          "reference_values_sha256": "c266774232599835461e5066550142c98a85c3c4fd0ceb7f24d047d5ecc5fee8",
+          "raw_source": "Hourly Water Demand of a Mixed District (KIT / Siemens AG), Zenodo",
+          "raw_source_sha256": "bd621204e84c442014777353732f43bc3dd08cc5ff4413caee8507abaca004ed"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2016-01-01T00:00:00",
+        "end": "2021-04-01T23:00:00",
+        "rows": 46026
+      }
+    },
+    {
+      "id": "tcn-instructor-seq24-v1",
+      "name": "TCN",
+      "dataset": "instructor",
+      "dataset_name": "Hourly Water Demand of a Mixed District (KIT / Siemens AG)",
+      "dataset_kind": "water consumption (real supply network)",
+      "is_proxy": false,
+      "is_water_consumption": true,
+      "architecture": "Causal dilated TCN: 4 TemporalBlocks (channels=[64, 64, 64, 64], kernel=5, dilations=[1, 2, 4, 8], weight_norm, residual) -> last timestep -> Linear(64, 1); receptive field 121 steps.",
+      "params": {
+        "num_channels": [
+          64,
+          64,
+          64,
+          64
+        ],
+        "kernel_size": 5,
+        "dilations": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "dropout": 0.2,
+        "learning_rate": null,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 24,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Consumption",
+        "Temperature",
+        "Rain",
+        "Sun"
+      ],
+      "feature_units": {
+        "Consumption": "m3/h",
+        "Temperature": "degC",
+        "Rain": "mm/h",
+        "Sun": "h/h"
+      },
+      "target": "Consumption",
+      "target_unit": "m3/h",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          2250.7625584388984,
+          11.18657427524986,
+          0.03870507169905022,
+          1.7717425041902042
+        ],
+        "scale": [
+          1014.5237649808475,
+          7.942934888179921,
+          0.3167639493023239,
+          2.9571682945511495
+        ],
+        "source": "training-run",
+        "data_sha256": "a84f2783638eaff21f926b3e7d8c45a72dd9b3ef21799a310abb339f5f868d15",
+        "train_rows": 32218
+      },
+      "checkpoint_path": "results/multidataset/instructor/checkpoints/tcn_seq24.pt",
+      "checkpoint_sha256": "f3423464c695a18d54e5df806801912929cc18547bb48ae626600855ce39eea5",
+      "artifact": "models/tcn-instructor-seq24-v1.npz",
+      "artifact_sha256": "bf940a818f99ddf910f308c275cc7817fa1122cea2a7cd4cb96cbbff24157447",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 182.077392578125,
+        "rmse": 249.70982360839844,
+        "r2": 0.9473283290863037
+      },
+      "trained_at": "2026-12-02T16:08:19+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2016-01-01T00:00:00",
+          "reference_end": "2021-04-01T23:00:00",
+          "reference_rows": 46026,
+          "reference_values_sha256": "c266774232599835461e5066550142c98a85c3c4fd0ceb7f24d047d5ecc5fee8",
+          "raw_source": "Hourly Water Demand of a Mixed District (KIT / Siemens AG), Zenodo",
+          "raw_source_sha256": "bd621204e84c442014777353732f43bc3dd08cc5ff4413caee8507abaca004ed"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2016-01-01T00:00:00",
+        "end": "2021-04-01T23:00:00",
+        "rows": 46026
+      }
+    },
+    {
+      "id": "lstm-instructor-seq48-v1",
+      "name": "LSTM",
+      "dataset": "instructor",
+      "dataset_name": "Hourly Water Demand of a Mixed District (KIT / Siemens AG)",
+      "dataset_kind": "water consumption (real supply network)",
+      "is_proxy": false,
+      "is_water_consumption": true,
+      "architecture": "1-layer LSTM (hidden=64, batch_first) -> last timestep -> Linear(64, 1); input 4 features.",
+      "params": {
+        "hidden_size": 64,
+        "num_layers": 1,
+        "dropout": 0.2,
+        "learning_rate": 0.001,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 48,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Consumption",
+        "Temperature",
+        "Rain",
+        "Sun"
+      ],
+      "feature_units": {
+        "Consumption": "m3/h",
+        "Temperature": "degC",
+        "Rain": "mm/h",
+        "Sun": "h/h"
+      },
+      "target": "Consumption",
+      "target_unit": "m3/h",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          2250.7625584388984,
+          11.18657427524986,
+          0.03870507169905022,
+          1.7717425041902042
+        ],
+        "scale": [
+          1014.5237649808475,
+          7.942934888179921,
+          0.3167639493023239,
+          2.9571682945511495
+        ],
+        "source": "training-run",
+        "data_sha256": "a84f2783638eaff21f926b3e7d8c45a72dd9b3ef21799a310abb339f5f868d15",
+        "train_rows": 32218
+      },
+      "checkpoint_path": "results/multidataset/instructor/checkpoints/lstm_seq48.pt",
+      "checkpoint_sha256": "a35b8286aeb6b40113a0fd160fd4d5ec6507bb80b9eaeed9d2fc344019524c27",
+      "artifact": "models/lstm-instructor-seq48-v1.npz",
+      "artifact_sha256": "c022edba457339c92d580780aa2dbe845c09efbcd2b135faf2c453ea76a53bf6",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 194.16505432128906,
+        "rmse": 265.17138671875,
+        "r2": 0.9406325221061707
+      },
+      "trained_at": "2026-12-02T11:56:40+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2016-01-01T00:00:00",
+          "reference_end": "2021-04-01T23:00:00",
+          "reference_rows": 46026,
+          "reference_values_sha256": "c266774232599835461e5066550142c98a85c3c4fd0ceb7f24d047d5ecc5fee8",
+          "raw_source": "Hourly Water Demand of a Mixed District (KIT / Siemens AG), Zenodo",
+          "raw_source_sha256": "bd621204e84c442014777353732f43bc3dd08cc5ff4413caee8507abaca004ed"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2016-01-01T00:00:00",
+        "end": "2021-04-01T23:00:00",
+        "rows": 46026
+      }
+    },
+    {
+      "id": "tcn-instructor-seq48-v1",
+      "name": "TCN",
+      "dataset": "instructor",
+      "dataset_name": "Hourly Water Demand of a Mixed District (KIT / Siemens AG)",
+      "dataset_kind": "water consumption (real supply network)",
+      "is_proxy": false,
+      "is_water_consumption": true,
+      "architecture": "Causal dilated TCN: 4 TemporalBlocks (channels=[64, 64, 64, 64], kernel=5, dilations=[1, 2, 4, 8], weight_norm, residual) -> last timestep -> Linear(64, 1); receptive field 121 steps.",
+      "params": {
+        "num_channels": [
+          64,
+          64,
+          64,
+          64
+        ],
+        "kernel_size": 5,
+        "dilations": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "dropout": 0.2,
+        "learning_rate": null,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 48,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Consumption",
+        "Temperature",
+        "Rain",
+        "Sun"
+      ],
+      "feature_units": {
+        "Consumption": "m3/h",
+        "Temperature": "degC",
+        "Rain": "mm/h",
+        "Sun": "h/h"
+      },
+      "target": "Consumption",
+      "target_unit": "m3/h",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          2250.7625584388984,
+          11.18657427524986,
+          0.03870507169905022,
+          1.7717425041902042
+        ],
+        "scale": [
+          1014.5237649808475,
+          7.942934888179921,
+          0.3167639493023239,
+          2.9571682945511495
+        ],
+        "source": "training-run",
+        "data_sha256": "a84f2783638eaff21f926b3e7d8c45a72dd9b3ef21799a310abb339f5f868d15",
+        "train_rows": 32218
+      },
+      "checkpoint_path": "results/multidataset/instructor/checkpoints/tcn_seq48.pt",
+      "checkpoint_sha256": "8807f621d670a6e29d19fd326b32a3ca004db94b9c0cdd4a300c6674c1dedb49",
+      "artifact": "models/tcn-instructor-seq48-v1.npz",
+      "artifact_sha256": "d5f0fa2e51d7634dd04674ea1e52ae999c32b7795f808b5f3709129405d6e09c",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 174.31072998046875,
+        "rmse": 238.5868377685547,
+        "r2": 0.9519395232200623
+      },
+      "trained_at": "2026-12-02T14:48:38+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2016-01-01T00:00:00",
+          "reference_end": "2021-04-01T23:00:00",
+          "reference_rows": 46026,
+          "reference_values_sha256": "c266774232599835461e5066550142c98a85c3c4fd0ceb7f24d047d5ecc5fee8",
+          "raw_source": "Hourly Water Demand of a Mixed District (KIT / Siemens AG), Zenodo",
+          "raw_source_sha256": "bd621204e84c442014777353732f43bc3dd08cc5ff4413caee8507abaca004ed"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2016-01-01T00:00:00",
+        "end": "2021-04-01T23:00:00",
+        "rows": 46026
+      }
+    },
+    {
+      "id": "lstm-instructor-seq72-v1",
+      "name": "LSTM",
+      "dataset": "instructor",
+      "dataset_name": "Hourly Water Demand of a Mixed District (KIT / Siemens AG)",
+      "dataset_kind": "water consumption (real supply network)",
+      "is_proxy": false,
+      "is_water_consumption": true,
+      "architecture": "1-layer LSTM (hidden=64, batch_first) -> last timestep -> Linear(64, 1); input 4 features.",
+      "params": {
+        "hidden_size": 64,
+        "num_layers": 1,
+        "dropout": 0.2,
+        "learning_rate": 0.001,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 72,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Consumption",
+        "Temperature",
+        "Rain",
+        "Sun"
+      ],
+      "feature_units": {
+        "Consumption": "m3/h",
+        "Temperature": "degC",
+        "Rain": "mm/h",
+        "Sun": "h/h"
+      },
+      "target": "Consumption",
+      "target_unit": "m3/h",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          2250.7625584388984,
+          11.18657427524986,
+          0.03870507169905022,
+          1.7717425041902042
+        ],
+        "scale": [
+          1014.5237649808475,
+          7.942934888179921,
+          0.3167639493023239,
+          2.9571682945511495
+        ],
+        "source": "training-run",
+        "data_sha256": "a84f2783638eaff21f926b3e7d8c45a72dd9b3ef21799a310abb339f5f868d15",
+        "train_rows": 32218
+      },
+      "checkpoint_path": "results/multidataset/instructor/checkpoints/lstm_seq72.pt",
+      "checkpoint_sha256": "03e97ba38cecd0a782834d0420f468ccf84e7b600e401db320e3110d8eda85ab",
+      "artifact": "models/lstm-instructor-seq72-v1.npz",
+      "artifact_sha256": "1cbea70f427f3ca15085ddebe852d636d81774f6d7ab9411dae2adf1f24e6ba1",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 196.77560424804688,
+        "rmse": 266.60565185546875,
+        "r2": 0.9399374127388
+      },
+      "trained_at": "2026-12-02T16:28:38+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2016-01-01T00:00:00",
+          "reference_end": "2021-04-01T23:00:00",
+          "reference_rows": 46026,
+          "reference_values_sha256": "c266774232599835461e5066550142c98a85c3c4fd0ceb7f24d047d5ecc5fee8",
+          "raw_source": "Hourly Water Demand of a Mixed District (KIT / Siemens AG), Zenodo",
+          "raw_source_sha256": "bd621204e84c442014777353732f43bc3dd08cc5ff4413caee8507abaca004ed"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2016-01-01T00:00:00",
+        "end": "2021-04-01T23:00:00",
+        "rows": 46026
+      }
+    },
+    {
+      "id": "tcn-instructor-seq72-v1",
+      "name": "TCN",
+      "dataset": "instructor",
+      "dataset_name": "Hourly Water Demand of a Mixed District (KIT / Siemens AG)",
+      "dataset_kind": "water consumption (real supply network)",
+      "is_proxy": false,
+      "is_water_consumption": true,
+      "architecture": "Causal dilated TCN: 4 TemporalBlocks (channels=[64, 64, 64, 64], kernel=5, dilations=[1, 2, 4, 8], weight_norm, residual) -> last timestep -> Linear(64, 1); receptive field 121 steps.",
+      "params": {
+        "num_channels": [
+          64,
+          64,
+          64,
+          64
+        ],
+        "kernel_size": 5,
+        "dilations": [
+          1,
+          2,
+          4,
+          8
+        ],
+        "dropout": 0.2,
+        "learning_rate": null,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 72,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Consumption",
+        "Temperature",
+        "Rain",
+        "Sun"
+      ],
+      "feature_units": {
+        "Consumption": "m3/h",
+        "Temperature": "degC",
+        "Rain": "mm/h",
+        "Sun": "h/h"
+      },
+      "target": "Consumption",
+      "target_unit": "m3/h",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          2250.7625584388984,
+          11.18657427524986,
+          0.03870507169905022,
+          1.7717425041902042
+        ],
+        "scale": [
+          1014.5237649808475,
+          7.942934888179921,
+          0.3167639493023239,
+          2.9571682945511495
+        ],
+        "source": "training-run",
+        "data_sha256": "a84f2783638eaff21f926b3e7d8c45a72dd9b3ef21799a310abb339f5f868d15",
+        "train_rows": 32218
+      },
+      "checkpoint_path": "results/multidataset/instructor/checkpoints/tcn_seq72.pt",
+      "checkpoint_sha256": "d5505b8066ecd5f867e85079837f7ab0c610a8d5a2f52414ee020d33ef6df7b1",
+      "artifact": "models/tcn-instructor-seq72-v1.npz",
+      "artifact_sha256": "08bf40c54a00ffa3f6cced7dbb64c0a0a9b7f348fae4b5c486fe3cf6a7177959",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 178.0743865966797,
+        "rmse": 241.67523193359375,
+        "r2": 0.9506451487541199
+      },
+      "trained_at": "2026-12-02T17:06:53+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2016-01-01T00:00:00",
+          "reference_end": "2021-04-01T23:00:00",
+          "reference_rows": 46026,
+          "reference_values_sha256": "c266774232599835461e5066550142c98a85c3c4fd0ceb7f24d047d5ecc5fee8",
+          "raw_source": "Hourly Water Demand of a Mixed District (KIT / Siemens AG), Zenodo",
+          "raw_source_sha256": "bd621204e84c442014777353732f43bc3dd08cc5ff4413caee8507abaca004ed"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2016-01-01T00:00:00",
+        "end": "2021-04-01T23:00:00",
+        "rows": 46026
+      }
+    },
+    {
+      "id": "lstm-jena-seq24-v1",
+      "name": "LSTM",
+      "dataset": "jena",
+      "dataset_name": "Jena Climate (MPI-BGC)",
+      "dataset_kind": "meteorological proxy",
+      "is_proxy": true,
+      "is_water_consumption": false,
+      "architecture": "1-layer LSTM (hidden=64, batch_first) -> last timestep -> Linear(64, 1); input 7 features.",
+      "params": {
+        "hidden_size": 64,
+        "num_layers": 1,
+        "dropout": 0.2,
+        "learning_rate": 0.001,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 24,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "T (degC)",
+        "Tdew (degC)",
+        "rh (%)",
+        "VPmax (mbar)",
+        "VPact (mbar)",
+        "sh (g/kg)",
+        "p (mbar)"
+      ],
+      "feature_units": {
+        "T (degC)": "degC",
+        "Tdew (degC)": "degC",
+        "rh (%)": "%",
+        "VPmax (mbar)": "mbar",
+        "VPact (mbar)": "mbar",
+        "sh (g/kg)": "g/kg",
+        "p (mbar)": "mbar"
+      },
+      "target": "T (degC)",
+      "target_unit": "degC",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          9.10956050112039,
+          4.609847443471176,
+          75.94247346370612,
+          13.354347932369118,
+          9.364891525768996,
+          5.918537305629116,
+          988.6604656005976
+        ],
+        "scale": [
+          8.644982432863287,
+          6.974468993735919,
+          16.460460291600764,
+          7.677837107031985,
+          4.210399243868863,
+          2.67259156381134,
+          8.291157383881163
+        ],
+        "source": "training-run",
+        "data_sha256": "3486faa9addb8ee5ee462997a36091685009b8f165691a3e1c649d73704acf2c",
+        "train_rows": 49090
+      },
+      "checkpoint_path": "results/checkpoints/lstm_seq24.pt",
+      "checkpoint_sha256": "c0f7681c3ed082104783ea388b7c53a357c9064daee5ce86a6072422b212a73d",
+      "artifact": "models/lstm-jena-seq24-v1.npz",
+      "artifact_sha256": "dd63e7ee13c883b7c0b4b451bfea473cd980cab7ca423a26afdc9ff3be037da6",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 0.38860785961151123,
+        "rmse": 0.5631507635116577,
+        "r2": 0.9947553873062134
+      },
+      "trained_at": "2026-12-02T06:52:13+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2009-01-01T00:00:00",
+          "reference_end": "2017-01-01T00:00:00",
+          "reference_rows": 70129,
+          "reference_values_sha256": "fd4e6560e68e520079561d374268c07393d0a205ad926a2ff6f71707299bf916",
+          "raw_source": "processed hourly series produced by src/data/preprocessing.prepare_data",
+          "raw_source_sha256": "354b7379b41726f76e59fccb5cae61821f95c4a1968735e8a258e8cf4d6e905f"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2009-01-01T00:00:00",
+        "end": "2017-01-01T00:00:00",
+        "rows": 70129
+      }
+    },
+    {
+      "id": "tcn-jena-seq24-v1",
+      "name": "TCN",
+      "dataset": "jena",
+      "dataset_name": "Jena Climate (MPI-BGC)",
+      "dataset_kind": "meteorological proxy",
+      "is_proxy": true,
+      "is_water_consumption": false,
+      "architecture": "Causal dilated TCN: 3 TemporalBlocks (channels=[64, 64, 64], kernel=5, dilations=[1, 2, 4], weight_norm, residual) -> last timestep -> Linear(64, 1); receptive field 57 steps.",
+      "params": {
+        "num_channels": [
+          64,
+          64,
+          64
+        ],
+        "kernel_size": 5,
+        "dilations": [
+          1,
+          2,
+          4
+        ],
+        "dropout": 0.2,
+        "learning_rate": null,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 24,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "T (degC)",
+        "Tdew (degC)",
+        "rh (%)",
+        "VPmax (mbar)",
+        "VPact (mbar)",
+        "sh (g/kg)",
+        "p (mbar)"
+      ],
+      "feature_units": {
+        "T (degC)": "degC",
+        "Tdew (degC)": "degC",
+        "rh (%)": "%",
+        "VPmax (mbar)": "mbar",
+        "VPact (mbar)": "mbar",
+        "sh (g/kg)": "g/kg",
+        "p (mbar)": "mbar"
+      },
+      "target": "T (degC)",
+      "target_unit": "degC",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          9.10956050112039,
+          4.609847443471176,
+          75.94247346370612,
+          13.354347932369118,
+          9.364891525768996,
+          5.918537305629116,
+          988.6604656005976
+        ],
+        "scale": [
+          8.644982432863287,
+          6.974468993735919,
+          16.460460291600764,
+          7.677837107031985,
+          4.210399243868863,
+          2.67259156381134,
+          8.291157383881163
+        ],
+        "source": "training-run",
+        "data_sha256": "3486faa9addb8ee5ee462997a36091685009b8f165691a3e1c649d73704acf2c",
+        "train_rows": 49090
+      },
+      "checkpoint_path": "results/checkpoints/tcn_seq24.pt",
+      "checkpoint_sha256": "21c86a1ef1d96fa2dcd7b2fe1f7ad5d84543a82eda94c7765db37001995db792",
+      "artifact": "models/tcn-jena-seq24-v1.npz",
+      "artifact_sha256": "59530c8e6b6b93ce109044aebd7f4e4468503d9394bf94bbf1f29c7ca4a23039",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 0.37139931321144104,
+        "rmse": 0.5316246151924133,
+        "r2": 0.9953261613845825
+      },
+      "trained_at": "2026-12-02T07:24:14+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2009-01-01T00:00:00",
+          "reference_end": "2017-01-01T00:00:00",
+          "reference_rows": 70129,
+          "reference_values_sha256": "fd4e6560e68e520079561d374268c07393d0a205ad926a2ff6f71707299bf916",
+          "raw_source": "processed hourly series produced by src/data/preprocessing.prepare_data",
+          "raw_source_sha256": "354b7379b41726f76e59fccb5cae61821f95c4a1968735e8a258e8cf4d6e905f"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2009-01-01T00:00:00",
+        "end": "2017-01-01T00:00:00",
+        "rows": 70129
+      }
+    },
+    {
+      "id": "lstm-jena-seq48-v1",
+      "name": "LSTM",
+      "dataset": "jena",
+      "dataset_name": "Jena Climate (MPI-BGC)",
+      "dataset_kind": "meteorological proxy",
+      "is_proxy": true,
+      "is_water_consumption": false,
+      "architecture": "1-layer LSTM (hidden=64, batch_first) -> last timestep -> Linear(64, 1); input 7 features.",
+      "params": {
+        "hidden_size": 64,
+        "num_layers": 1,
+        "dropout": 0.2,
+        "learning_rate": 0.001,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 48,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "T (degC)",
+        "Tdew (degC)",
+        "rh (%)",
+        "VPmax (mbar)",
+        "VPact (mbar)",
+        "sh (g/kg)",
+        "p (mbar)"
+      ],
+      "feature_units": {
+        "T (degC)": "degC",
+        "Tdew (degC)": "degC",
+        "rh (%)": "%",
+        "VPmax (mbar)": "mbar",
+        "VPact (mbar)": "mbar",
+        "sh (g/kg)": "g/kg",
+        "p (mbar)": "mbar"
+      },
+      "target": "T (degC)",
+      "target_unit": "degC",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          9.10956050112039,
+          4.609847443471176,
+          75.94247346370612,
+          13.354347932369118,
+          9.364891525768996,
+          5.918537305629116,
+          988.6604656005976
+        ],
+        "scale": [
+          8.644982432863287,
+          6.974468993735919,
+          16.460460291600764,
+          7.677837107031985,
+          4.210399243868863,
+          2.67259156381134,
+          8.291157383881163
+        ],
+        "source": "training-run",
+        "data_sha256": "3486faa9addb8ee5ee462997a36091685009b8f165691a3e1c649d73704acf2c",
+        "train_rows": 49090
+      },
+      "checkpoint_path": "results/checkpoints/lstm_seq48.pt",
+      "checkpoint_sha256": "0b57ac545d94cd4f4d7b2c67fe6db601d51dae1fc0ffecd7a12c6c8b9fb3b82d",
+      "artifact": "models/lstm-jena-seq48-v1.npz",
+      "artifact_sha256": "bea6d7e45b45340f99b29a012c74e076c51df1245a992c0058fc10364124b7de",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 0.378947913646698,
+        "rmse": 0.5404952168464661,
+        "r2": 0.9951778054237366
+      },
+      "trained_at": "2026-12-02T01:38:53+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2009-01-01T00:00:00",
+          "reference_end": "2017-01-01T00:00:00",
+          "reference_rows": 70129,
+          "reference_values_sha256": "fd4e6560e68e520079561d374268c07393d0a205ad926a2ff6f71707299bf916",
+          "raw_source": "processed hourly series produced by src/data/preprocessing.prepare_data",
+          "raw_source_sha256": "354b7379b41726f76e59fccb5cae61821f95c4a1968735e8a258e8cf4d6e905f"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2009-01-01T00:00:00",
+        "end": "2017-01-01T00:00:00",
+        "rows": 70129
+      }
+    },
+    {
+      "id": "tcn-jena-seq48-v1",
+      "name": "TCN",
+      "dataset": "jena",
+      "dataset_name": "Jena Climate (MPI-BGC)",
+      "dataset_kind": "meteorological proxy",
+      "is_proxy": true,
+      "is_water_consumption": false,
+      "architecture": "Causal dilated TCN: 3 TemporalBlocks (channels=[64, 64, 64], kernel=5, dilations=[1, 2, 4], weight_norm, residual) -> last timestep -> Linear(64, 1); receptive field 57 steps.",
+      "params": {
+        "num_channels": [
+          64,
+          64,
+          64
+        ],
+        "kernel_size": 5,
+        "dilations": [
+          1,
+          2,
+          4
+        ],
+        "dropout": 0.2,
+        "learning_rate": null,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 48,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "T (degC)",
+        "Tdew (degC)",
+        "rh (%)",
+        "VPmax (mbar)",
+        "VPact (mbar)",
+        "sh (g/kg)",
+        "p (mbar)"
+      ],
+      "feature_units": {
+        "T (degC)": "degC",
+        "Tdew (degC)": "degC",
+        "rh (%)": "%",
+        "VPmax (mbar)": "mbar",
+        "VPact (mbar)": "mbar",
+        "sh (g/kg)": "g/kg",
+        "p (mbar)": "mbar"
+      },
+      "target": "T (degC)",
+      "target_unit": "degC",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          9.10956050112039,
+          4.609847443471176,
+          75.94247346370612,
+          13.354347932369118,
+          9.364891525768996,
+          5.918537305629116,
+          988.6604656005976
+        ],
+        "scale": [
+          8.644982432863287,
+          6.974468993735919,
+          16.460460291600764,
+          7.677837107031985,
+          4.210399243868863,
+          2.67259156381134,
+          8.291157383881163
+        ],
+        "source": "training-run",
+        "data_sha256": "3486faa9addb8ee5ee462997a36091685009b8f165691a3e1c649d73704acf2c",
+        "train_rows": 49090
+      },
+      "checkpoint_path": "results/checkpoints/tcn_seq48.pt",
+      "checkpoint_sha256": "b6e9d01d1a373c9365cd937bd56e10668f808cf0f18b85a638a82bfe5158fe16",
+      "artifact": "models/tcn-jena-seq48-v1.npz",
+      "artifact_sha256": "b988cef894341e5064fd7772e600537ad85a3c7d6709af2c08de0377c2a781e9",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 0.3639615774154663,
+        "rmse": 0.5184553861618042,
+        "r2": 0.9955630898475647
+      },
+      "trained_at": "2026-12-02T06:09:55+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2009-01-01T00:00:00",
+          "reference_end": "2017-01-01T00:00:00",
+          "reference_rows": 70129,
+          "reference_values_sha256": "fd4e6560e68e520079561d374268c07393d0a205ad926a2ff6f71707299bf916",
+          "raw_source": "processed hourly series produced by src/data/preprocessing.prepare_data",
+          "raw_source_sha256": "354b7379b41726f76e59fccb5cae61821f95c4a1968735e8a258e8cf4d6e905f"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2009-01-01T00:00:00",
+        "end": "2017-01-01T00:00:00",
+        "rows": 70129
+      }
+    },
+    {
+      "id": "lstm-jena-seq72-v1",
+      "name": "LSTM",
+      "dataset": "jena",
+      "dataset_name": "Jena Climate (MPI-BGC)",
+      "dataset_kind": "meteorological proxy",
+      "is_proxy": true,
+      "is_water_consumption": false,
+      "architecture": "1-layer LSTM (hidden=64, batch_first) -> last timestep -> Linear(64, 1); input 7 features.",
+      "params": {
+        "hidden_size": 64,
+        "num_layers": 1,
+        "dropout": 0.2,
+        "learning_rate": 0.001,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 72,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "T (degC)",
+        "Tdew (degC)",
+        "rh (%)",
+        "VPmax (mbar)",
+        "VPact (mbar)",
+        "sh (g/kg)",
+        "p (mbar)"
+      ],
+      "feature_units": {
+        "T (degC)": "degC",
+        "Tdew (degC)": "degC",
+        "rh (%)": "%",
+        "VPmax (mbar)": "mbar",
+        "VPact (mbar)": "mbar",
+        "sh (g/kg)": "g/kg",
+        "p (mbar)": "mbar"
+      },
+      "target": "T (degC)",
+      "target_unit": "degC",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          9.10956050112039,
+          4.609847443471176,
+          75.94247346370612,
+          13.354347932369118,
+          9.364891525768996,
+          5.918537305629116,
+          988.6604656005976
+        ],
+        "scale": [
+          8.644982432863287,
+          6.974468993735919,
+          16.460460291600764,
+          7.677837107031985,
+          4.210399243868863,
+          2.67259156381134,
+          8.291157383881163
+        ],
+        "source": "training-run",
+        "data_sha256": "3486faa9addb8ee5ee462997a36091685009b8f165691a3e1c649d73704acf2c",
+        "train_rows": 49090
+      },
+      "checkpoint_path": "results/checkpoints/lstm_seq72.pt",
+      "checkpoint_sha256": "e2410027ea821f0150a10b0d4bf5ecfec85968008867cf1b5b6d720764568dea",
+      "artifact": "models/lstm-jena-seq72-v1.npz",
+      "artifact_sha256": "40ee9288056d9b714f6f0c6edb22bb395bf74d3cc3f5dc9299261f6be6c15484",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 0.3819141387939453,
+        "rmse": 0.5487675666809082,
+        "r2": 0.9950398802757263
+      },
+      "trained_at": "2026-12-02T08:08:44+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2009-01-01T00:00:00",
+          "reference_end": "2017-01-01T00:00:00",
+          "reference_rows": 70129,
+          "reference_values_sha256": "fd4e6560e68e520079561d374268c07393d0a205ad926a2ff6f71707299bf916",
+          "raw_source": "processed hourly series produced by src/data/preprocessing.prepare_data",
+          "raw_source_sha256": "354b7379b41726f76e59fccb5cae61821f95c4a1968735e8a258e8cf4d6e905f"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2009-01-01T00:00:00",
+        "end": "2017-01-01T00:00:00",
+        "rows": 70129
+      }
+    },
+    {
+      "id": "tcn-jena-seq72-v1",
+      "name": "TCN",
+      "dataset": "jena",
+      "dataset_name": "Jena Climate (MPI-BGC)",
+      "dataset_kind": "meteorological proxy",
+      "is_proxy": true,
+      "is_water_consumption": false,
+      "architecture": "Causal dilated TCN: 3 TemporalBlocks (channels=[64, 64, 64], kernel=5, dilations=[1, 2, 4], weight_norm, residual) -> last timestep -> Linear(64, 1); receptive field 57 steps.",
+      "params": {
+        "num_channels": [
+          64,
+          64,
+          64
+        ],
+        "kernel_size": 5,
+        "dilations": [
+          1,
+          2,
+          4
+        ],
+        "dropout": 0.2,
+        "learning_rate": null,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 72,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "T (degC)",
+        "Tdew (degC)",
+        "rh (%)",
+        "VPmax (mbar)",
+        "VPact (mbar)",
+        "sh (g/kg)",
+        "p (mbar)"
+      ],
+      "feature_units": {
+        "T (degC)": "degC",
+        "Tdew (degC)": "degC",
+        "rh (%)": "%",
+        "VPmax (mbar)": "mbar",
+        "VPact (mbar)": "mbar",
+        "sh (g/kg)": "g/kg",
+        "p (mbar)": "mbar"
+      },
+      "target": "T (degC)",
+      "target_unit": "degC",
+      "frequency": "1h",
+      "step_minutes": 60.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          9.10956050112039,
+          4.609847443471176,
+          75.94247346370612,
+          13.354347932369118,
+          9.364891525768996,
+          5.918537305629116,
+          988.6604656005976
+        ],
+        "scale": [
+          8.644982432863287,
+          6.974468993735919,
+          16.460460291600764,
+          7.677837107031985,
+          4.210399243868863,
+          2.67259156381134,
+          8.291157383881163
+        ],
+        "source": "training-run",
+        "data_sha256": "3486faa9addb8ee5ee462997a36091685009b8f165691a3e1c649d73704acf2c",
+        "train_rows": 49090
+      },
+      "checkpoint_path": "results/checkpoints/tcn_seq72.pt",
+      "checkpoint_sha256": "eb074c76f7fdad4209ce634e29b3018fe9906090073c3fd2437bb7676bfeb756",
+      "artifact": "models/tcn-jena-seq72-v1.npz",
+      "artifact_sha256": "d11de5124ffbacc50751d58f5e3479e1d8624a88763e166dca87bbedcd7f1c01",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 0.36497247219085693,
+        "rmse": 0.521838903427124,
+        "r2": 0.9955147504806519
+      },
+      "trained_at": "2026-12-02T09:34:34+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2009-01-01T00:00:00",
+          "reference_end": "2017-01-01T00:00:00",
+          "reference_rows": 70129,
+          "reference_values_sha256": "fd4e6560e68e520079561d374268c07393d0a205ad926a2ff6f71707299bf916",
+          "raw_source": "processed hourly series produced by src/data/preprocessing.prepare_data",
+          "raw_source_sha256": "354b7379b41726f76e59fccb5cae61821f95c4a1968735e8a258e8cf4d6e905f"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2009-01-01T00:00:00",
+        "end": "2017-01-01T00:00:00",
+        "rows": 70129
+      }
+    },
+    {
+      "id": "lstm-usgs-seq24-v1",
+      "name": "LSTM",
+      "dataset": "usgs",
+      "dataset_name": "USGS NWIS — Potomac River at Little Falls (01646500)",
+      "dataset_kind": "hydrological observation",
+      "is_proxy": false,
+      "is_water_consumption": false,
+      "architecture": "1-layer LSTM (hidden=64, batch_first) -> last timestep -> Linear(64, 1); input 3 features.",
+      "params": {
+        "hidden_size": 64,
+        "num_layers": 1,
+        "dropout": 0.2,
+        "learning_rate": 0.001,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 24,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Discharge (ft3/s)",
+        "Water temp (degC)",
+        "Specific conductance (uS/cm)"
+      ],
+      "feature_units": {
+        "Discharge (ft3/s)": "ft3/s",
+        "Water temp (degC)": "degC",
+        "Specific conductance (uS/cm)": "uS/cm"
+      },
+      "target": "Discharge (ft3/s)",
+      "target_unit": "ft3/s",
+      "frequency": "1D",
+      "step_minutes": 1440.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          11515.770735524256,
+          15.677621283255085,
+          332.3536776212833
+        ],
+        "scale": [
+          15535.5823392237,
+          9.725648936541733,
+          71.58460274615531
+        ],
+        "source": "training-run",
+        "data_sha256": "d83eb94374ebfe0efcf3f2006cf04f512e0ae8b5ac04d47d766ea0770e0857b9",
+        "train_rows": 2556
+      },
+      "checkpoint_path": "results/multidataset/usgs/checkpoints/lstm_seq24.pt",
+      "checkpoint_sha256": "8eb988d521cd621de1f60f6f02ac4874b3948d4edee51d3c20860bef33272cab",
+      "artifact": "models/lstm-usgs-seq24-v1.npz",
+      "artifact_sha256": "b6d88b67ba9d677ac21177799bea791e7faf7cce10bdc0ac61ad2ab8f7e1b00f",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 3198.181640625,
+        "rmse": 7042.42041015625,
+        "r2": 0.8740366101264954
+      },
+      "trained_at": "2026-12-02T06:29:14+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2010-01-01T00:00:00",
+          "reference_end": "2019-12-31T00:00:00",
+          "reference_rows": 3652,
+          "reference_values_sha256": "329429be79e53f6b1afad96525aa1eb143d9ab84383387de1255a46c89c29580",
+          "raw_source": "USGS NWIS daily values (RDB -> CSV)",
+          "raw_source_sha256": "cb3e12608573c1bc4295eb9982e941715c98910b6d29f51dc5700763663447d7"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2010-01-01T00:00:00",
+        "end": "2019-12-31T00:00:00",
+        "rows": 3652
+      }
+    },
+    {
+      "id": "tcn-usgs-seq24-v1",
+      "name": "TCN",
+      "dataset": "usgs",
+      "dataset_name": "USGS NWIS — Potomac River at Little Falls (01646500)",
+      "dataset_kind": "hydrological observation",
+      "is_proxy": false,
+      "is_water_consumption": false,
+      "architecture": "Causal dilated TCN: 3 TemporalBlocks (channels=[64, 64, 64], kernel=3, dilations=[1, 2, 4], weight_norm, residual) -> last timestep -> Linear(64, 1); receptive field 29 steps.",
+      "params": {
+        "num_channels": [
+          64,
+          64,
+          64
+        ],
+        "kernel_size": 3,
+        "dilations": [
+          1,
+          2,
+          4
+        ],
+        "dropout": 0.2,
+        "learning_rate": null,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 24,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Discharge (ft3/s)",
+        "Water temp (degC)",
+        "Specific conductance (uS/cm)"
+      ],
+      "feature_units": {
+        "Discharge (ft3/s)": "ft3/s",
+        "Water temp (degC)": "degC",
+        "Specific conductance (uS/cm)": "uS/cm"
+      },
+      "target": "Discharge (ft3/s)",
+      "target_unit": "ft3/s",
+      "frequency": "1D",
+      "step_minutes": 1440.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          11515.770735524256,
+          15.677621283255085,
+          332.3536776212833
+        ],
+        "scale": [
+          15535.5823392237,
+          9.725648936541733,
+          71.58460274615531
+        ],
+        "source": "training-run",
+        "data_sha256": "d83eb94374ebfe0efcf3f2006cf04f512e0ae8b5ac04d47d766ea0770e0857b9",
+        "train_rows": 2556
+      },
+      "checkpoint_path": "results/multidataset/usgs/checkpoints/tcn_seq24.pt",
+      "checkpoint_sha256": "045bcd983c3d8a7d58695e612ee0e57c81a0430675102331be845e077f998b83",
+      "artifact": "models/tcn-usgs-seq24-v1.npz",
+      "artifact_sha256": "ae10ca6167a62b86f321513845bf043094713cc9612f65e8adc13df24b13c33f",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 3191.984619140625,
+        "rmse": 7368.19091796875,
+        "r2": 0.862113356590271
+      },
+      "trained_at": "2026-12-02T06:30:11+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2010-01-01T00:00:00",
+          "reference_end": "2019-12-31T00:00:00",
+          "reference_rows": 3652,
+          "reference_values_sha256": "329429be79e53f6b1afad96525aa1eb143d9ab84383387de1255a46c89c29580",
+          "raw_source": "USGS NWIS daily values (RDB -> CSV)",
+          "raw_source_sha256": "cb3e12608573c1bc4295eb9982e941715c98910b6d29f51dc5700763663447d7"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2010-01-01T00:00:00",
+        "end": "2019-12-31T00:00:00",
+        "rows": 3652
+      }
+    },
+    {
+      "id": "lstm-usgs-seq48-v1",
+      "name": "LSTM",
+      "dataset": "usgs",
+      "dataset_name": "USGS NWIS — Potomac River at Little Falls (01646500)",
+      "dataset_kind": "hydrological observation",
+      "is_proxy": false,
+      "is_water_consumption": false,
+      "architecture": "1-layer LSTM (hidden=64, batch_first) -> last timestep -> Linear(64, 1); input 3 features.",
+      "params": {
+        "hidden_size": 64,
+        "num_layers": 1,
+        "dropout": 0.2,
+        "learning_rate": 0.001,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 48,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Discharge (ft3/s)",
+        "Water temp (degC)",
+        "Specific conductance (uS/cm)"
+      ],
+      "feature_units": {
+        "Discharge (ft3/s)": "ft3/s",
+        "Water temp (degC)": "degC",
+        "Specific conductance (uS/cm)": "uS/cm"
+      },
+      "target": "Discharge (ft3/s)",
+      "target_unit": "ft3/s",
+      "frequency": "1D",
+      "step_minutes": 1440.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          11515.770735524256,
+          15.677621283255085,
+          332.3536776212833
+        ],
+        "scale": [
+          15535.5823392237,
+          9.725648936541733,
+          71.58460274615531
+        ],
+        "source": "training-run",
+        "data_sha256": "d83eb94374ebfe0efcf3f2006cf04f512e0ae8b5ac04d47d766ea0770e0857b9",
+        "train_rows": 2556
+      },
+      "checkpoint_path": "results/multidataset/usgs/checkpoints/lstm_seq48.pt",
+      "checkpoint_sha256": "b61ad9f8b912a0055baa90f66049a053803650eee75379b8c1961dfb0b57efc1",
+      "artifact": "models/lstm-usgs-seq48-v1.npz",
+      "artifact_sha256": "03844900f347c7129482641935c77e20bf02145e451293a15e5c1474120fe062",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 3397.644287109375,
+        "rmse": 7126.18994140625,
+        "r2": 0.8742676973342896
+      },
+      "trained_at": "2026-12-01T22:10:12+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2010-01-01T00:00:00",
+          "reference_end": "2019-12-31T00:00:00",
+          "reference_rows": 3652,
+          "reference_values_sha256": "329429be79e53f6b1afad96525aa1eb143d9ab84383387de1255a46c89c29580",
+          "raw_source": "USGS NWIS daily values (RDB -> CSV)",
+          "raw_source_sha256": "cb3e12608573c1bc4295eb9982e941715c98910b6d29f51dc5700763663447d7"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2010-01-01T00:00:00",
+        "end": "2019-12-31T00:00:00",
+        "rows": 3652
+      }
+    },
+    {
+      "id": "tcn-usgs-seq48-v1",
+      "name": "TCN",
+      "dataset": "usgs",
+      "dataset_name": "USGS NWIS — Potomac River at Little Falls (01646500)",
+      "dataset_kind": "hydrological observation",
+      "is_proxy": false,
+      "is_water_consumption": false,
+      "architecture": "Causal dilated TCN: 3 TemporalBlocks (channels=[64, 64, 64], kernel=3, dilations=[1, 2, 4], weight_norm, residual) -> last timestep -> Linear(64, 1); receptive field 29 steps.",
+      "params": {
+        "num_channels": [
+          64,
+          64,
+          64
+        ],
+        "kernel_size": 3,
+        "dilations": [
+          1,
+          2,
+          4
+        ],
+        "dropout": 0.2,
+        "learning_rate": null,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 48,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Discharge (ft3/s)",
+        "Water temp (degC)",
+        "Specific conductance (uS/cm)"
+      ],
+      "feature_units": {
+        "Discharge (ft3/s)": "ft3/s",
+        "Water temp (degC)": "degC",
+        "Specific conductance (uS/cm)": "uS/cm"
+      },
+      "target": "Discharge (ft3/s)",
+      "target_unit": "ft3/s",
+      "frequency": "1D",
+      "step_minutes": 1440.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          11515.770735524256,
+          15.677621283255085,
+          332.3536776212833
+        ],
+        "scale": [
+          15535.5823392237,
+          9.725648936541733,
+          71.58460274615531
+        ],
+        "source": "training-run",
+        "data_sha256": "d83eb94374ebfe0efcf3f2006cf04f512e0ae8b5ac04d47d766ea0770e0857b9",
+        "train_rows": 2556
+      },
+      "checkpoint_path": "results/multidataset/usgs/checkpoints/tcn_seq48.pt",
+      "checkpoint_sha256": "023a90d67f13b3851aa556cbbf7312b25174cfb716fc1922499943ce58f53cef",
+      "artifact": "models/tcn-usgs-seq48-v1.npz",
+      "artifact_sha256": "476276cd073e5f6f41d40314695eeeff3b255a368efaeb94184429c043da9860",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 3351.345458984375,
+        "rmse": 7441.18310546875,
+        "r2": 0.8629067540168762
+      },
+      "trained_at": "2026-12-01T22:22:20+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2010-01-01T00:00:00",
+          "reference_end": "2019-12-31T00:00:00",
+          "reference_rows": 3652,
+          "reference_values_sha256": "329429be79e53f6b1afad96525aa1eb143d9ab84383387de1255a46c89c29580",
+          "raw_source": "USGS NWIS daily values (RDB -> CSV)",
+          "raw_source_sha256": "cb3e12608573c1bc4295eb9982e941715c98910b6d29f51dc5700763663447d7"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2010-01-01T00:00:00",
+        "end": "2019-12-31T00:00:00",
+        "rows": 3652
+      }
+    },
+    {
+      "id": "lstm-usgs-seq72-v1",
+      "name": "LSTM",
+      "dataset": "usgs",
+      "dataset_name": "USGS NWIS — Potomac River at Little Falls (01646500)",
+      "dataset_kind": "hydrological observation",
+      "is_proxy": false,
+      "is_water_consumption": false,
+      "architecture": "1-layer LSTM (hidden=64, batch_first) -> last timestep -> Linear(64, 1); input 3 features.",
+      "params": {
+        "hidden_size": 64,
+        "num_layers": 1,
+        "dropout": 0.2,
+        "learning_rate": 0.001,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 72,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Discharge (ft3/s)",
+        "Water temp (degC)",
+        "Specific conductance (uS/cm)"
+      ],
+      "feature_units": {
+        "Discharge (ft3/s)": "ft3/s",
+        "Water temp (degC)": "degC",
+        "Specific conductance (uS/cm)": "uS/cm"
+      },
+      "target": "Discharge (ft3/s)",
+      "target_unit": "ft3/s",
+      "frequency": "1D",
+      "step_minutes": 1440.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          11515.770735524256,
+          15.677621283255085,
+          332.3536776212833
+        ],
+        "scale": [
+          15535.5823392237,
+          9.725648936541733,
+          71.58460274615531
+        ],
+        "source": "training-run",
+        "data_sha256": "d83eb94374ebfe0efcf3f2006cf04f512e0ae8b5ac04d47d766ea0770e0857b9",
+        "train_rows": 2556
+      },
+      "checkpoint_path": "results/multidataset/usgs/checkpoints/lstm_seq72.pt",
+      "checkpoint_sha256": "3f0e8dd58cb0f4b2604b87c2b3aeb1c119b5712768bf04590a5b6dda8476d5a5",
+      "artifact": "models/lstm-usgs-seq72-v1.npz",
+      "artifact_sha256": "8c9291fb67355a92edba7126b6fb319057699cd8e67e8bd6bfb59c15c9937a29",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 3234.97998046875,
+        "rmse": 6762.20263671875,
+        "r2": 0.8898610472679138
+      },
+      "trained_at": "2026-12-02T06:32:00+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2010-01-01T00:00:00",
+          "reference_end": "2019-12-31T00:00:00",
+          "reference_rows": 3652,
+          "reference_values_sha256": "329429be79e53f6b1afad96525aa1eb143d9ab84383387de1255a46c89c29580",
+          "raw_source": "USGS NWIS daily values (RDB -> CSV)",
+          "raw_source_sha256": "cb3e12608573c1bc4295eb9982e941715c98910b6d29f51dc5700763663447d7"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2010-01-01T00:00:00",
+        "end": "2019-12-31T00:00:00",
+        "rows": 3652
+      }
+    },
+    {
+      "id": "tcn-usgs-seq72-v1",
+      "name": "TCN",
+      "dataset": "usgs",
+      "dataset_name": "USGS NWIS — Potomac River at Little Falls (01646500)",
+      "dataset_kind": "hydrological observation",
+      "is_proxy": false,
+      "is_water_consumption": false,
+      "architecture": "Causal dilated TCN: 3 TemporalBlocks (channels=[64, 64, 64], kernel=3, dilations=[1, 2, 4], weight_norm, residual) -> last timestep -> Linear(64, 1); receptive field 29 steps.",
+      "params": {
+        "num_channels": [
+          64,
+          64,
+          64
+        ],
+        "kernel_size": 3,
+        "dilations": [
+          1,
+          2,
+          4
+        ],
+        "dropout": 0.2,
+        "learning_rate": null,
+        "learning_rate_effective": 0.001
+      },
+      "sequence_length": 72,
+      "forecast_horizon": 1,
+      "feature_names": [
+        "Discharge (ft3/s)",
+        "Water temp (degC)",
+        "Specific conductance (uS/cm)"
+      ],
+      "feature_units": {
+        "Discharge (ft3/s)": "ft3/s",
+        "Water temp (degC)": "degC",
+        "Specific conductance (uS/cm)": "uS/cm"
+      },
+      "target": "Discharge (ft3/s)",
+      "target_unit": "ft3/s",
+      "frequency": "1D",
+      "step_minutes": 1440.0,
+      "scaler": {
+        "kind": "standard",
+        "mean": [
+          11515.770735524256,
+          15.677621283255085,
+          332.3536776212833
+        ],
+        "scale": [
+          15535.5823392237,
+          9.725648936541733,
+          71.58460274615531
+        ],
+        "source": "training-run",
+        "data_sha256": "d83eb94374ebfe0efcf3f2006cf04f512e0ae8b5ac04d47d766ea0770e0857b9",
+        "train_rows": 2556
+      },
+      "checkpoint_path": "results/multidataset/usgs/checkpoints/tcn_seq72.pt",
+      "checkpoint_sha256": "6745142cfad1da4b820902d9bd2336c93d1977b82852172535850fc13aa23f7f",
+      "artifact": "models/tcn-usgs-seq72-v1.npz",
+      "artifact_sha256": "67b95947b6beeb979060f1def36560640f39f04d557d21479a6fa60f9b5bd1a7",
+      "version": "1.0.0",
+      "metrics": {
+        "mae": 3333.39990234375,
+        "rmse": 6982.20263671875,
+        "r2": 0.8825779557228088
+      },
+      "trained_at": "2026-12-02T06:33:55+00:00",
+      "trained_with": {
+        "python": "3.13.14",
+        "torch": "2.9.0+cpu",
+        "seed": 42,
+        "dataset": {
+          "reference_start": "2010-01-01T00:00:00",
+          "reference_end": "2019-12-31T00:00:00",
+          "reference_rows": 3652,
+          "reference_values_sha256": "329429be79e53f6b1afad96525aa1eb143d9ab84383387de1255a46c89c29580",
+          "raw_source": "USGS NWIS daily values (RDB -> CSV)",
+          "raw_source_sha256": "cb3e12608573c1bc4295eb9982e941715c98910b6d29f51dc5700763663447d7"
+        },
+        "inference_runtime": "numpy (artifacts stored losslessly as .npz)"
+      },
+      "servable": true,
+      "reference_timeline": {
+        "start": "2010-01-01T00:00:00",
+        "end": "2019-12-31T00:00:00",
+        "rows": 3652
+      }
+    }
+  ]
+}

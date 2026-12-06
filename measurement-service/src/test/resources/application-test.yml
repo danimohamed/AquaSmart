@@ -1,0 +1,32 @@
+# Test profile: no external database is required.
+#
+# Default  -> H2 in PostgreSQL compatibility mode, kept in memory for the JVM.
+# For the real dialect run: mvn test -Ppostgres-it  (Testcontainers, needs Docker).
+spring:
+  datasource:
+    url: jdbc:h2:mem:measurement;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  flyway:
+    enabled: true
+    schemas: measurement
+    default-schema: measurement
+    locations: classpath:db/h2,classpath:db/migration
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: measurement
+        dialect: org.hibernate.dialect.H2Dialect
+
+aquasmart:
+  security:
+    user: tester
+    password: tester
+    admin-user: operator
+    admin-password: operator
+
+logging:
+  level:
+    org.hibernate.SQL: warn

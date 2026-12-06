@@ -1,0 +1,19 @@
+# AquaSmart ai-inference — pinned, tested dependency set (Python 3.12 target, also runs on 3.13)
+# Verified against the local environment (Python 3.13.x, CPU-only) with `pip install -r`.
+fastapi==0.162.2
+uvicorn==0.54.0
+pydantic==2.14.3
+numpy==2.3.4
+pandas==2.3.3
+scikit-learn==1.7.2
+PyYAML==6.0.3
+httpx==0.28.1
+# pyarrow is needed to read/write the reference + live-cache parquet files.
+# torch is NOT required at runtime (pure-numpy inference); it is needed only by
+# scripts/build_registry.py and scripts/verify_equivalence.py.
+# The installed CPU build is 2.9.0+cpu; pin the public version:
+torch==2.9.0
+pyarrow==26.0.1
+
+# Tests (FastAPI TestClient is sync; no pytest-asyncio needed)
+pytest==9.2.0

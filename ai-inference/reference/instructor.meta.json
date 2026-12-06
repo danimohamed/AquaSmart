@@ -1,0 +1,50 @@
+{
+  "dataset": "instructor",
+  "dataset_name": "Hourly Water Demand of a Mixed District (KIT / Siemens AG)",
+  "reference_version": 1,
+  "built_at": "2026-12-04T13:11:38+00:00",
+  "rows": 46026,
+  "start": "2016-01-01T00:00:00",
+  "end": "2021-04-01T23:00:00",
+  "step_minutes": 60.0,
+  "frequency": "1h",
+  "features": [
+    "Consumption",
+    "Temperature",
+    "Rain",
+    "Sun"
+  ],
+  "feature_units": {
+    "Consumption": "m3/h",
+    "Temperature": "degC",
+    "Rain": "mm/h",
+    "Sun": "h/h"
+  },
+  "target": "Consumption",
+  "target_unit": "m3/h",
+  "file": "instructor.parquet",
+  "file_bytes": 588959,
+  "values_sha256": "c266774232599835461e5066550142c98a85c3c4fd0ceb7f24d047d5ecc5fee8",
+  "provenance": {
+    "source": "Hourly Water Demand of a Mixed District (KIT / Siemens AG), Zenodo",
+    "source_url": "https://zenodo.org/records/11045013",
+    "doi": "10.5281/zenodo.11045013",
+    "source_file": "data/raw/instructor/waterconsumption_rawdata.csv",
+    "source_sha256": "bd621204e84c442014777353732f43bc3dd08cc5ff4413caee8507abaca004ed",
+    "cleaning": "src/data/instructor._zenodo_frame (DST merged, causal fills, causal 2016-profile imputation); global ffill of load_instructor NOT applied so DST gaps stay visible",
+    "preprocessing": {
+      "duplicate_timestamps_merged": 5,
+      "rows_before_dedup": 46031,
+      "jun2017_gap_hours": 502,
+      "target_values_ffill_or_short_interp": 11,
+      "target_values_profile_imputed": 498,
+      "half_unit_values_preserved": 19,
+      "values_at_or_below_1_m3": 1,
+      "other_missing_filled": 25,
+      "dst_days_23h": 6,
+      "dst_days_25h": 0,
+      "target_mean_m3": 2311.1106571890764,
+      "target_std_m3": 1032.2545538394756
+    }
+  }
+}
