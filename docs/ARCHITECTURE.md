@@ -1,6 +1,6 @@
 # AquaSmart — Application Architecture
 
-[![Current AquaSmart deployment, service calls, data ownership and message delivery](assets/architecture.png)](assets/architecture.png)
+[![Current AquaSmart deployment, service calls, data ownership and message delivery](assets/architecture-docker-compose.png)](assets/architecture-docker-compose.png)
 
 [Editable drawing](assets/AquaSmart.drawio) · [Forecast sequence](assets/parcours-prevision.png) · [Deployment and API notes](COMPOSE.md)
 

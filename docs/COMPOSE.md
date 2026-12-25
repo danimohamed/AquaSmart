@@ -3,7 +3,7 @@
 See the [startup guide](../README.md#getting-started) and [editable service diagram](assets/AquaSmart.drawio).
 The Docker application has five Spring APIs and one FastAPI inference engine. Discovery, RabbitMQ, PostgreSQL, Nginx and optional Jenkins provide infrastructure.
 
-[![AquaSmart services on the private Compose network](assets/architecture.png)](assets/architecture.png)
+[![AquaSmart services on the private Compose network](assets/architecture-docker-compose.png)](assets/architecture-docker-compose.png)
 
 | Browser path | Internal destination | Contract |
 | --- | --- | --- |

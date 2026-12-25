@@ -1,6 +1,6 @@
 # Run AquaSmart with Docker Compose
 
-The [deployment diagram](../docs/assets/architecture.png) shows the services, data stores and network connections. Open the [draw.io source](../docs/assets/AquaSmart.drawio) to edit the architecture or trace a forecast on page two.
+The [deployment diagram](../docs/assets/architecture-docker-compose.png) shows the services, data stores and network connections. Open the [draw.io source](../docs/assets/AquaSmart.drawio) to edit the architecture or trace a forecast on page two.
 
 ## Start the local stack
 

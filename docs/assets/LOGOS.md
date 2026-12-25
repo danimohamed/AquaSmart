@@ -1,6 +1,6 @@
 # AquaSmart architecture figures
 
-The editable file [AquaSmart.drawio](AquaSmart.drawio) includes two pages. The PNG exports show the [service map](architecture.png) and the [forecast sequence](parcours-prevision.png).
+The editable file [AquaSmart.drawio](AquaSmart.drawio) includes two pages. The PNG exports show the [service map](architecture-docker-compose.png) and the [forecast sequence](parcours-prevision.png).
 
 The AquaSmart mark comes from this project's [wordmark](aquasmart.svg).
 

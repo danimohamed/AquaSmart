@@ -20,9 +20,9 @@ AquaSmart estimates how much water a district will need in the next hour. An ope
 
 ## Software architecture
 
-[![Docker Compose deployment of AquaSmart showing React and Nginx, five Spring Boot APIs, FastAPI, PostgreSQL, RabbitMQ, Eureka and Jenkins](docs/assets/architecture.png)](docs/assets/architecture.png)
+[![Docker Compose deployment of AquaSmart showing React and Nginx, five Spring Boot APIs, FastAPI, PostgreSQL, RabbitMQ, Eureka and Jenkins](docs/assets/architecture-docker-compose.png)](docs/assets/architecture-docker-compose.png)
 
-[Full-size diagram](docs/assets/architecture.png) · [Editable draw.io source](docs/assets/AquaSmart.drawio) · [Forecast sequence](docs/assets/parcours-prevision.png)
+[Full-size diagram](docs/assets/architecture-docker-compose.png) · [Editable draw.io source](docs/assets/AquaSmart.drawio) · [Forecast sequence](docs/assets/parcours-prevision.png)
 
 Read the diagram from left to right. Blue arrows trace requests and the login response. Grey arrows connect services to their data. Orange arrows follow the forecast ID through RabbitMQ. Dashed purple arrows show Eureka registration and the availability checks that Jenkins runs.
 
