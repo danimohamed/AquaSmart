@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="402" height="94" viewBox="0 0 402 94" role="img" aria-labelledby="name">
+  <title id="name">AquaSmart</title>
+  <style>
+    .ink { fill: #082c31 }
+    .teal { fill: #0a857f }
+    @media (prefers-color-scheme: dark) {
+      .ink { fill: #eef6f5 }
+      .teal { fill: #5ee0d2 }
+    }
+  </style>
+  <path fill="#0a857f" d="M41 3C32 18 6 42 6 57a35 35 0 0 0 70 0C76 42 50 18 41 3Z"/>
+  <path fill="#0eb8c4" d="M7 65Q26 55 42 67T75 65A35 35 0 0 1 7 65Z"/>
+  <path d="M15 57h11l9-16 10 23 9-13h10" fill="none" stroke="#fff" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="65" cy="51" r="4.5" fill="#fff"/>
+  <text x="92" y="61" font-family="Arial,Helvetica,sans-serif" font-size="59" font-weight="bold" letter-spacing="-2.6"><tspan class="ink">Aqua</tspan><tspan class="teal">Smart</tspan></text>
+</svg>
