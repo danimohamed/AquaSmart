@@ -4,7 +4,11 @@
 
 AquaSmart estimates how much water a district will need in the next hour. An operator can inspect meter readings, run an LSTM or a temporal convolutional network (TCN), and check the estimate against the next recorded value. The dashboard keeps warnings about predicted demand separate from alerts triggered by measurements.
 
-![AquaSmart dashboard showing the last 200 hourly demand readings and recent forecasts](docs/screenshots/overview.png)
+## 30-second demo
+
+[![AquaSmart demo showing how to forecast the next hour from 48 hourly readings and review an earlier alert](docs/media/aquasmart-demo.webp)](docs/media/aquasmart-demo.mp4)
+
+**[Watch the full HD video (MP4, 30 seconds)](docs/media/aquasmart-demo.mp4)** · [View screenshots](#screenshots)
 
 ## Table of contents
 
@@ -22,7 +26,7 @@ AquaSmart estimates how much water a district will need in the next hour. An ope
 
 [![Docker Compose deployment of AquaSmart showing React and Nginx, five Spring Boot APIs, FastAPI, PostgreSQL, RabbitMQ, Eureka and Jenkins](docs/assets/architecture-docker-compose.png)](docs/assets/architecture-docker-compose.png)
 
-[Full-size diagram](docs/assets/architecture-docker-compose.png) · [Editable draw.io source](docs/assets/AquaSmart.drawio) · [Forecast sequence](docs/assets/parcours-prevision.png)
+[Full-size diagram](docs/assets/architecture-docker-compose.png) · [Editable draw.io source](docs/assets/AquaSmart.drawio)
 
 Read the diagram from left to right. Blue arrows trace requests and the login response. Grey arrows connect services to their data. Orange arrows follow the forecast ID through RabbitMQ. Dashed purple arrows show Eureka registration and the availability checks that Jenkins runs.
 
@@ -38,13 +42,6 @@ The Compose deployment runs **six application services**. Nginx serves React and
 | [Inference](ai-inference/) | 8000 | Load the selected weights and scaler, run the model and return one timestamped value. |
 
 For a forecast from **Series history**, the forecast service reads the latest window from the measurement service and sends it to FastAPI through `POST /predict`. Once it saves the prediction, it publishes the UUID to the `aquasmart.forecasts` fanout exchange. Two durable queues deliver copies to Alert and Activity. If publishing throws immediately, Forecast requests alert evaluation via REST. SQL commit and publication are separate operations, so the activity log can miss events. The alert service also checks measured values independently.
-
-<details>
-<summary>Follow a forecast from the React dashboard to Alert and Activity</summary>
-
-[![Request sequence for a 48-hour TCN window, a one-hour forecast and delivery to both RabbitMQ consumers](docs/assets/parcours-prevision.png)](docs/assets/parcours-prevision.png)
-
-</details>
 
 ### Reports and articles
 
@@ -171,51 +168,17 @@ $python = ".\ai-inference\.venv\Scripts\python.exe"
 
 ## Screenshots
 
-### Login and event history
+### Demand dashboard
 
-![AquaSmart sign-in](docs/screenshots/login.png)
-![Forecast events received by the activity service](docs/screenshots/activity.png)
+The dashboard plots the last 200 hourly readings alongside recent forecasts and active alerts.
 
-The remaining screenshots illustrate the original three-dataset demo. Counts differ from the KIT-only integration run.
+![AquaSmart dashboard displaying the KIT water demand curve, service availability and two saved forecasts](docs/screenshots/demo-overview.png)
 
-### Inspecting demand
+### One-hour forecast
 
-The series view plots the last 100 hourly readings. The statistics on the right cover all 46,026 readings.
+Using 48 hours of KIT readings, the TCN predicts **1,573.6 m³/h** for **2 April 2021 at 00:00 UTC**.
 
-![KIT water consumption chart and descriptive statistics](docs/screenshots/demand.png)
-
-### Choosing a model
-
-The model registry shows the two 48-hour KIT models side by side. The forecasting workspace lists the expected variables in order, including temperature, rain and sunshine.
-
-![LSTM and TCN model cards filtered to the 48-hour KIT window](docs/screenshots/models.png)
-
-![Forecast workspace configured for the KIT consumption series and a 48-step TCN](docs/screenshots/forecast.png)
-
-### Checking a prediction
-
-For **1 April 2021 at 10:00 UTC**, the 48-hour TCN predicted **3,533.75 m³/h**. The district recorded **3,799 m³/h**, so the forecast fell short by **265.25 m³/h**. This comparison covers one hour. The table above reports errors across the test split.
-
-![One historical TCN forecast compared with the recorded demand at the same time](docs/screenshots/comparison.png)
-
-<details>
-<summary>Prediction history, alert rules and system health</summary>
-
-#### Prediction history
-
-![Six completed predictions using different datasets and input windows](docs/screenshots/predictions.png)
-
-#### Threshold alerts
-
-The example rule raises a warning when predicted demand exceeds 3,500 m³/h.
-
-![Forecast warnings and their configured thresholds](docs/screenshots/alerts.png)
-
-#### System health
-
-![Service health checks, registered models and dataset coverage](docs/screenshots/health.png)
-
-</details>
+![Forecast workspace showing the selected TCN, 48 hourly steps and the resulting demand forecast](docs/screenshots/demo-result.png)
 
 ## Contributors
 
