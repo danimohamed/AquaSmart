@@ -20,6 +20,16 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 5173,
     proxy: {
+      '/auth/api': {
+        target: serviceUrl('AUTH_SERVICE_URL', 'http://localhost:8084'),
+        changeOrigin: true,
+        rewrite: (path: string) => path.slice(5),
+      },
+      '/activity/api': {
+        target: serviceUrl('ACTIVITY_SERVICE_URL', 'http://localhost:8085'),
+        changeOrigin: true,
+        rewrite: (path: string) => path.slice(9),
+      },
       '/measurement/api': {
         target: serviceUrl('MEASUREMENT_SERVICE_URL', 'http://localhost:8081'),
         changeOrigin: true,

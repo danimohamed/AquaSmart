@@ -1,5 +1,7 @@
 # AquaSmart — API Documentation
 
+> **Scope: original application.** This document describes the baseline before JWT and event delivery. Use the [current deployment and API notes](COMPOSE.md) and [project README](../README.md) for current commands, roles, ports and new services.
+
 Live, always-in-sync references:
 
 | Service | Swagger UI | OpenAPI JSON |

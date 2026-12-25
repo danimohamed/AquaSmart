@@ -16,6 +16,7 @@
     <description>Forecast orchestration: history retrieval, window validation, ai-inference calls and prediction archiving (PostgreSQL schema "forecast").</description>
 
     <dependencies>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-amqp</artifactId></dependency>
         <dependency>
             <groupId>com.aquasmart</groupId>
             <artifactId>aquasmart-common</artifactId>

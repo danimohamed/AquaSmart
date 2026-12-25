@@ -1,6 +1,10 @@
 package com.aquasmart.common.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import javax.crypto.spec.SecretKeySpec;
+import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.server.resource.authentication.*;
+import org.springframework.http.HttpMethod;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,7 +28,7 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
  * <ul>
  *   <li>JSON: ISO-8601 timestamps (never epoch millis) and stable field order;</li>
  *   <li>security: stateless REST services. Health, OpenAPI and Swagger UI are
- *       public; every {@code /api/**} endpoint requires HTTP Basic credentials
+ *       public; every {@code /api/**} endpoint requires a bearer token or service credentials
  *       configured through environment variables (see {@link ApiSecurityProperties}).</li>
  * </ul>
  */
@@ -66,13 +70,30 @@ public class SharedWebConfig {
         return manager;
     }
 
+    public static SecretKeySpec jwtKey(String secret) {
+        byte[] key = java.util.Base64.getDecoder().decode(secret);
+        if (key.length < 32) throw new IllegalArgumentException("JWT key requires at least 32 random bytes");
+        return new SecretKeySpec(key, "HmacSHA256");
+    }
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
     @Bean
-    public SecurityFilterChain aquasmartSecurityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain aquasmartSecurityFilterChain(HttpSecurity http,
+            @Value("${AQUASMART_JWT_SECRET:}") String secret) throws Exception {
+        if (!secret.isBlank()) {
+            var decoder = NimbusJwtDecoder.withSecretKey(jwtKey(secret)).build();
+            decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer("aquasmart-auth"));
+            var grants = new JwtGrantedAuthoritiesConverter();
+            grants.setAuthoritiesClaimName("roles");
+            grants.setAuthorityPrefix("");
+            var converter = new JwtAuthenticationConverter();
+            converter.setJwtGrantedAuthoritiesConverter(grants);
+            http.oauth2ResourceServer(o -> o.jwt(j -> j.decoder(decoder).jwtAuthenticationConverter(converter)));
+        }
         http
                 .csrf(csrf -> csrf.disable())
                 .cors(Customizer.withDefaults())
@@ -81,6 +102,7 @@ public class SharedWebConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers("/api/**").authenticated()
                         .anyRequest().permitAll());
         return http.build();

@@ -1,5 +1,7 @@
 # AquaSmart — Demo Scenario
 
+> **Scope: original application.** This document describes the baseline before JWT and event delivery. Use the [current deployment and API notes](COMPOSE.md) and [project README](../README.md) for current commands, roles, ports and new services.
+
 A 10-minute script for the oral defence. Every command below was executed
 against a real PostgreSQL instance while preparing this document; the numbers
 quoted are the actual responses, not illustrations.

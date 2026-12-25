@@ -1,6 +1,7 @@
+import { saveSession } from "../src/session";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ApiClientError, authorizationHeader, http, parseApiErrorBody, setAuthCredentials } from "../src/api/client";
+import { ApiClientError, authorizationHeader, http, parseApiErrorBody } from "../src/api/client";
 
 function mockFetch(status: number, body: string, init: { statusText?: string; json?: boolean } = {}) {
   const response = {
@@ -15,12 +16,12 @@ function mockFetch(status: number, body: string, init: { statusText?: string; js
 }
 
 describe("authorizationHeader", () => {
-  beforeEach(() => setAuthCredentials(null));
-  afterEach(() => setAuthCredentials(null));
+  beforeEach(() => saveSession(null));
+  afterEach(() => saveSession(null));
 
-  it("encodes credentials as Basic auth (UTF-8 safe)", () => {
-    setAuthCredentials({ username: "viewer", password: "s3cr3t" });
-    expect(authorizationHeader()).toBe(`Basic ${btoa("viewer:s3cr3t")}`);
+  it("encodes credentials as a bearer token", () => {
+    saveSession({username:"viewer", roles:[], token:"example", expiresAt:Date.now()+60000});
+    expect(authorizationHeader()).toBe("Bearer example");
   });
 });
 
@@ -68,18 +69,18 @@ describe("parseApiErrorBody", () => {
 
   it("explains authentication failures", () => {
     const error = parseApiErrorBody(401, JSON.stringify({ status: 401, code: "UNAUTHORIZED", message: "Bad credentials" }), "/u");
-    expect(error.friendlyMessage).toMatch(/VITE_API_USER/);
+    expect(error.friendlyMessage).toMatch(/Sign in/);
   });
 });
 
 describe("http client", () => {
-  beforeEach(() => setAuthCredentials({ username: "viewer", password: "viewer" }));
+  beforeEach(() => saveSession({username:"viewer", roles:[], token:"example", expiresAt:Date.now()+60000}));
   afterEach(() => {
     vi.unstubAllGlobals();
-    setAuthCredentials(null);
+    saveSession(null);
   });
 
-  it("sends JSON, query parameters and Basic auth", async () => {
+  it("sends JSON, query parameters and bearer auth", async () => {
     const spy = mockFetch(200, JSON.stringify({ content: [], page: 0 }));
     const result = await http.get<{ page: number }>("/measurement/api/series", {
       query: { search: "potomac", page: 0, size: 20, empty: "" },
@@ -88,7 +89,7 @@ describe("http client", () => {
     const [url, init] = spy.mock.calls[0] as [string, RequestInit];
     expect(url).toBe("/measurement/api/series?search=potomac&page=0&size=20");
     const headers = init.headers as Record<string, string>;
-    expect(headers.Authorization).toBe(`Basic ${btoa("viewer:viewer")}`);
+    expect(headers.Authorization).toBe("Bearer example");
     expect(init.method).toBe("GET");
   });
 

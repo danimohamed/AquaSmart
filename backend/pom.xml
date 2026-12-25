@@ -23,6 +23,9 @@
         <module>../measurement-service</module>
         <module>../forecast-service</module>
         <module>../alert-service</module>
+        <module>../discovery-service</module>
+        <module>../auth-service</module>
+        <module>../activity-service</module>
     </modules>
 
     <properties>
@@ -36,6 +39,7 @@
 
     <!-- Windows-safe test classpath: surefire booter manifests choke on paths with spaces. -->
     <build>
+        <finalName>${project.artifactId}-local</finalName>
         <pluginManagement>
             <plugins>
                 <plugin>
@@ -53,6 +57,11 @@
 
     <dependencyManagement>
         <dependencies>
+            <dependency>
+                <groupId>org.springframework.cloud</groupId>
+                <artifactId>spring-cloud-dependencies</artifactId>
+                <version>2025.0.0</version><type>pom</type><scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.aquasmart</groupId>
                 <artifactId>aquasmart-common</artifactId>

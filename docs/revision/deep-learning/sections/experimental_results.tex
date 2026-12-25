@@ -1,0 +1,186 @@
+\section{Résultats expérimentaux}
+\label{sec:resultats}
+
+Toutes les expériences sont réalisées sur une machine CPU (2~vCPU ARM, 12,51~Go de
+mémoire, Python 3.12.3, PyTorch 2.15.0 en version CPU, scikit-learn 1.9.1, deux fils
+d'exécution, CUDA indisponible). Une machine dotée d'un GPU modifierait les temps absolus,
+mais ni le protocole ni la définition des métriques.
+
+\subsection{Résultats sur la consommation réelle (KIT / Siemens)}
+\label{sec:resultats-kit}
+
+Le \cref{tab:kit} rassemble les métriques sur le jeu de test KIT (6\,857~fenêtres, du
+20~juin 2020 au 1\textsuperscript{er}~avril 2021) et la \cref{fig:kit} superpose prédictions et
+observations sur une semaine représentative.
+
+\begin{table}[!tbp]
+  \centering
+  \caption{Test KIT à un pas ($L=48$). MAE et RMSE en m$^3$\,h$^{-1}$. Le gain mesure la réduction du RMSE par rapport à la persistance (\cref{eq:gain}). Les meilleures valeurs sont en gras.}
+  \label{tab:kit}
+  \tablebody
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+    \toprule
+    Modèle & MAE & RMSE & $R^2$ & Gain (\%) \\
+    \midrule
+    Persistance         & 364,02 & 482,60 & 0,8034 & 0,00 \\
+    Forêt aléatoire & 187,23 & 258,22 & 0,9437 & 46,49 \\
+    LSTM                & 194,17 & 265,17 & 0,9406 & 45,05 \\
+    TCN                 & \best{174,31} & \best{238,59} & \best{0,9519} & \best{50,56} \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.79\textwidth]{figures/fig_kit_week.pdf}
+  \caption{Consommation réelle et prédite du 13 au 19~novembre 2020 (jeu de test KIT) pour
+  les quatre modèles. Le cycle journalier est reproduit par tous les modèles appris~; la
+  persistance est décalée d'un pas et butte sur les fronts.}
+  \label{fig:kit}
+\end{figure*}
+
+Trois observations se dégagent. Premièrement, \emph{tous} les modèles appris réduisent le RMSE par rapport à la persistance~: 46,49~\% de réduction du RMSE pour la forêt aléatoire,
+45,05~\% pour le LSTM et 50,56~\% pour le TCN. Deuxièmement, le TCN est le meilleur modèle sur
+les trois métriques à la fois. Troisièmement, l'écart entre forêt aléatoire et LSTM
+reste faible (RMSE 258,22 contre 265,17~m$^3$\,h$^{-1}$, moins de 3~\%). Sur le KIT, les
+deux réseaux ont été entraînés pendant 28~époques réelles (\cref{tab:epoques}), le
+meilleur état de validation étant atteint à l'époque~23 dans les deux cas~; les deux réseaux ont été arrêtés bien avant le budget maximal de 60~époques.
+
+\paragraph{Interprétation du gain du TCN.} La réduction de 50,56~\% s'obtient par l'\cref{eq:gain}~: $100\,(1-238{,}5868/482{,}6022)=50{,}56~\%$. Il s'agit du RMSE \emph{relatif à
+la persistance} et non de la MAE, dont la réduction vaut 52,12~\%. La racine de l'erreur quadratique moyenne
+passe de 483 à 239~m$^3$\,h$^{-1}$ alors que la moyenne de la cible sur le test est de
+2\,539,6~m$^3$\,h$^{-1}$ (coefficient de variation 42,85~\%)~: l'erreur relative moyenne
+$\mathrm{MAE}/\bar{y}$ du TCN est donc d'environ 6,9~\%.
+
+\paragraph{Analyse d'erreurs.} Le TCN présente le plus faible 95\textsuperscript{e}
+centile d'erreur absolue (484,5~m$^3$\,h$^{-1}$) et l'erreur hebdomadaire la plus stable~; son
+biais moyen ($-17{,}5$~m$^3$\,h$^{-1}$) reste négligeable devant la variabilité de la cible.
+Tous les modèles appris sont plus précis sur les heures stables (MAE de 160,6 pour le TCN) que
+sur les heures à fort changement (297,6), mais l'écart est deux fois moindre que pour la
+persistance (284,7 contre 1\,077,4). L'écart entre validation et test est enfin le plus faible
+pour le TCN (13,6~m$^3$\,h$^{-1}$).
+
+\subsection{Résultats sur les deux autres séries}
+\label{sec:resultats-autres}
+
+Le \cref{tab:tous} regroupe les 36~valeurs des trois jeux et la \cref{fig:modeles} en donne une
+lecture graphique.
+
+\begin{table*}[!tbp]
+  \centering
+  \caption{Résultats sur les trois jeux de données ($L=48$, horizon 1~pas) et réduction
+  relative du RMSE par rapport à la persistance du même jeu.}
+  \label{tab:tous}
+  \tablebody
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccccc@{}}
+    \toprule
+    \textbf{Jeu} & \textbf{Cible (unité)} & \textbf{Modèle} & \textbf{MAE} & \textbf{RMSE} &
+    \textbf{$R^2$} & $\Delta_{\mathrm{RMSE}}$~\% \\
+    \midrule
+    \multirow{4}{*}{Jena} & \multirow{4}{*}{$T$ ($^\circ$C)}
+      & Persistance         & 0,64 & 0,90 & 0,9866 & 0,00 \\
+      & & Forêt aléatoire & 0,40 & 0,57 & 0,9947 & 37,01 \\
+      & & LSTM                & 0,38 & 0,54 & 0,9952 & 40,05 \\
+      & & TCN                 & \best{0,36} & \best{0,52} & \best{0,9956} & \best{42,49} \\
+    \midrule
+    \multirow{4}{*}{USGS} & \multirow{4}{*}{$Q$ (ft$^3$\,s$^{-1}$)}
+      & Persistance         & 4\,054,59 & 9\,237,68 & 0,7887 & 0,00 \\
+      & & Forêt aléatoire & 3\,716,43 & 8\,481,74 & 0,8219 & 8,18 \\
+      & & LSTM                & 3\,397,64 & \best{7\,126,19} & \best{0,8743} & \best{22,86} \\
+      & & TCN                 & \best{3\,351,35} & 7\,441,18 & 0,8629 & 19,45 \\
+    \midrule
+    \multirow{4}{*}{KIT} & \multirow{4}{*}{$C$ (m$^3$\,h$^{-1}$)}
+      & Persistance         & 364,02 & 482,60 & 0,8034 & 0,00 \\
+      & & Forêt aléatoire & 187,23 & 258,22 & 0,9437 & 46,49 \\
+      & & LSTM                & 194,17 & 265,17 & 0,9406 & 45,05 \\
+      & & TCN                 & \best{174,31} & \best{238,59} & \best{0,9519} & \best{50,56} \\
+    \bottomrule
+  \end{tabular*}
+\end{table*}
+
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_model_comparison_short.pdf}
+  \caption{RMSE par modèle sur Jena et sur le KIT (gauche et centre) et réduction relative du
+  RMSE par rapport à la persistance sur les trois jeux (droite).}
+  \label{fig:modeles}
+\end{figure*}
+
+Sur Jena, la température horaire est très autocorrélée~: même la persistance atteint
+$R^2=0{,}9866$, et le TCN reste meilleur $(-42{,}49~\%$ de RMSE). Sur le débit de l'USGS, le
+classement s'inverse~: le LSTM obtient le meilleur RMSE (7\,126,19~ft$^3$\,s$^{-1}$, soit
+$-22{,}86~\%$) et le TCN obtient la plus faible MAE, avec une réduction du RMSE de $19{,}45~\%$. Le classement des modèles dépend donc de la dynamique de la série et non
+d'une supériorité générale d'une architecture. Les nombres d'époques réelles
+correspondants (\cref{tab:epoques}) varient selon le jeu~: 58 et 39 époques pour le LSTM et le
+TCN sur Jena, 53 et 34 sur l'USGS, mais 28 et 28 sur le KIT~; sur l'USGS comme sur Jena,
+l'entraînement a duré plus longtemps que sur la consommation réelle, sans que cela modifie
+le classement observé.
+
+\subsection{Effet de la longueur de fenêtre}
+\label{sec:longueur}
+
+Les trois longueurs $L\in\{24,48,72\}$ sont évaluées sur les trois jeux~; les
+hyperparamètres retenus à $L=48$ sont réutilisés, mais le test n'est scoré qu'une fois
+par modèle et par longueur (\cref{tab:sequence}, \cref{fig:sequence}). Le nombre d'époques
+réelles par longueur est donné au \cref{tab:epoques}~: sur le KIT, le TCN s'arrête après
+19, 28 et 21~époques pour $L=24$, 48 et 72, et le LSTM après 30, 28 et 32~époques.
+
+\begin{table*}[!tbp]
+  \centering
+  \caption{Étude de la longueur de fenêtre sur le KIT~: RMSE de test
+  (m$^3$\,h$^{-1}$) et temps d'entraînement (s).}
+  \label{tab:sequence}
+  \tablebody
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccccc@{}}
+    \toprule
+    \textbf{Modèle} & \textbf{RMSE} ($L=24$) & \textbf{temps} & \textbf{RMSE} ($L=48$) &
+    \textbf{temps} & \textbf{RMSE} ($L=72$) & \textbf{temps} \\
+    \midrule
+    Persistance         & 482,30 & 0,0 & 482,60 & 0,0 & 482,68 & 0,0 \\
+    Forêt aléatoire & 258,05 & 136,7 & 258,22 & 250,5 & 257,48 & 365,0 \\
+    LSTM                & 269,56 & 284,7 & 265,17 & 500,2 & 266,61 & 847,5 \\
+    TCN                 & 249,71 & 1\,072,7 & \best{238,59} & 2\,109,6 & 241,68 & 2\,288,2 \\
+    \bottomrule
+  \end{tabular*}
+\end{table*}
+
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.95\textwidth]{figures/fig_sequence_sweep_short.pdf}
+  \caption{Étude de la longueur de fenêtre sur le KIT~: RMSE de test (gauche) et temps
+  d'entraînement (droite, échelle logarithmique).}
+  \label{fig:sequence}
+\end{figure*}
+
+Sur le KIT, $L=48$ est le meilleur compromis pour le TCN (238,59~m$^3$\,h$^{-1}$) et le LSTM~;
+l'écart avec $L=72$ reste modéré (241,68). La forêt aléatoire est quasi insensible à
+$L$ (variation inférieure à 0,4~\%). Sur Jena, le TCN est meilleur à $L=48$
+(0,5185~$^\circ$C) qu'à $L=24$ (0,5316) et $L=72$ (0,5218). Sur l'USGS, les trois longueurs
+donnent des résultats proches (RMSE du LSTM comprise entre 6\,762 et 7\,126~ft$^3$\,s$^{-1}$),
+avec $L=72$ légèrement meilleur~; la faiblesse de l'échantillon (477 à 525~fenêtres)
+limite la portée de cette comparaison.
+
+\subsection{Coûts d'entraînement et d'inférence}
+\label{sec:couts}
+
+Sur le KIT à $L=48$, le TCN est le plus coûteux à l'entraînement (2\,109,6~s, soit environ
+4,2 fois le LSTM et 8,4 fois la forêt aléatoire) et à l'inférence (0,473~ms par pas contre
+0,201~ms pour le LSTM et 0,027~ms pour la forêt aléatoire). Ces coûts restent compatibles
+avec un service en ligne~: 6\,857~prédictions s'exécutent en 3,24~s sur le même CPU. Le choix
+du TCN est donc justifié par son gain de précision, à condition d'accepter son budget
+d'entraînement.
+
+\subsection{Vérification indépendante}
+\label{sec:verification}
+
+Les 36~valeurs (4~modèles $\times$ 3~jeux $\times$ \{MAE, RMSE, $R^2$\}) sont recalculées à
+partir des fichiers de prédictions (colonnes \texttt{y\_true} et \texttt{y\_pred}) par une
+implémentation indépendante de celle de l'entraînement. L'écart absolu maximal est de
+$7{,}66\times10^{-4}$, attribuable à l'arrondi décimal des fichiers CSV~; le nombre de
+fenêtres et les cibles sont identiques pour les quatre modèles de chaque jeu~; le classement
+final (TCN sur Jena et sur le KIT, LSTM sur l'USGS) est inchangé. Exclure la seule cible test
+KIT complétée par propagation modifie le RMSE de moins de 0,04~m$^3$\,h$^{-1}$ et ne change
+aucun classement.

@@ -1,0 +1,7 @@
+# Preserve document streams and binary data byte-for-byte on all platforms.
+*.pdf binary
+*.png binary
+*.zip binary
+*.npz binary
+*.parquet binary
+*.drawio text eol=lf

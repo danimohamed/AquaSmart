@@ -1,0 +1,23 @@
+\section{Architecture logicielle}
+\label{sec:architecture}
+
+La \cref{fig:microservices} décrit le fonctionnement local d'AquaSmart. L'expérience compare quatre familles de modèles. L'application, elle, permet à un opérateur de consulter les mesures, d'exécuter les réseaux LSTM et TCN entraînés et de comparer chaque prévision à l'observation correspondante dès que celle-ci est disponible.
+
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=.87\textwidth]{figures/architecture.png}
+  \caption{Architecture de la version locale. Cinq services Spring Boot gèrent les accès, les mesures, les prévisions, les alertes et l'activité. FastAPI exécute les modèles entraînés. Les deux files RabbitMQ véhiculent un identifiant après le calcul.}
+  \label{fig:microservices}
+\end{figure*}
+
+\paragraph{Déploiement et accès.} Docker Compose relie les conteneurs par leurs noms DNS. Les cinq services Java s'enregistrent auprès d'Eureka. Nginx sert React et relaie les requêtes. À la connexion, le service Auth délivre un JWT valable une heure. Le profil de lecture consulte les résultats, tandis que le profil opérateur peut importer une série et lancer une prévision.
+
+\paragraph{Mesures et fenêtres.} Le service \texttt{measurement-service} contrôle les imports CSV et JSON, conserve les observations horodatées et fournit la fenêtre demandée. Une fenêtre de 48~pas couvre deux jours pour la consommation horaire du KIT, mais 48~jours pour le débit journalier du Potomac. Le choix du modèle dépend ainsi de la série et de la longueur de l'historique.
+
+\paragraph{Inférence.} Le service \texttt{forecast-service} récupère la fenêtre auprès du service de mesures et la transmet à la route \texttt{POST /predict} du serveur FastAPI. Le registre associe à chaque réseau ses poids exportés au format NPZ et les paramètres de normalisation estimés sur l'entraînement. Le moteur NumPy calcule la prévision à un pas et la renvoie dans l'unité de la série. Le service enregistre ensuite l'estimation avec l'instant cible et le modèle utilisé.
+
+\paragraph{Alertes.} Le service \texttt{alert-service} évalue séparément les seuils appliqués aux mesures et aux prévisions. Par exemple, un dépassement prévu pour l'heure suivante peut donner lieu à un avertissement avant l'arrivée de la mesure. L'interface conserve cette distinction pour que l'opérateur puisse vérifier si le dépassement s'est produit.
+
+\paragraph{Traçabilité.} Après archivage, Forecast publie l'identifiant de prévision dans RabbitMQ. Deux files distinctes alimentent Alert et Activity. Ce dernier conserve une entrée par identifiant dans un quatrième schéma PostgreSQL. Le journal date la réception d'un événement et ne mesure donc pas le temps de calcul du réseau. Jenkins permet de contrôler la disponibilité des services et le registre. Le pipeline de construction reste séparé de l'entraînement des modèles.
+
+\paragraph{Portée de la validation.} Les résultats de la \cref{sec:resultats} concernent les prédictions hors ligne sur les partitions de test. Les temps d'inférence excluent le transport réseau, les accès à la base et le traitement des alertes. Le déploiement en production, la charge concurrente et la détection de dérive restent à évaluer.

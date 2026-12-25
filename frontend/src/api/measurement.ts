@@ -108,7 +108,7 @@ export const measurementApi = {
     if (form.endTime) body.append("endTime", text(form.endTime));
     body.append("allowDstGap", text(String(form.allowDstGap)));
     body.append("skipInvalidRows", text(String(form.skipInvalidRows)));
-    return http.postForm<ImportResult>(`${base}/api/data/import`, body, { signal, timeoutMs: 120_000 });
+    return http.postForm<ImportResult>(`${base}/api/data/import`, body, { signal, timeoutMs: 600_000 });
   },
 
   /** Actuator endpoint: public (no Basic) but harmless to send the header. */

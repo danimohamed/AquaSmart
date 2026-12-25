@@ -9,23 +9,6 @@ export const API_PREFIX = {
   alert: "/alert",
 } as const;
 
-export interface ApiCredentials {
-  username: string;
-  password: string;
-}
-
-/**
- * Credentials from the build environment (never committed). `VITE_API_PASSWORD`
- * is empty by default: the Spring services reject an account with a blank
- * password, so an empty value simply yields a 401 that the UI explains.
- */
-export function readCredentials(env: ImportMetaEnv = import.meta.env): ApiCredentials {
-  return {
-    username: env.VITE_API_USER || "viewer",
-    password: env.VITE_API_PASSWORD || "",
-  };
-}
-
 export function buildQuery(params: Record<string, string | number | boolean | null | undefined>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {

@@ -1,0 +1,36 @@
+\section{État de l'art}
+\label{sec:travaux-connexes}
+
+\paragraph{Prévision des séries temporelles.} La prévision à court terme repose
+historiquement sur des modèles statistiques, dont la famille ARIMA constitue la référence
+classique~\parencite{box2015time}. Les méthodes d'apprentissage automatique ont progressivement
+complété ces approches~: la forêt aléatoire~\parencite{breiman2001random} agrège des
+arbres de régression entraînés sur des sous-échantillons bootstrap et des sous-espaces
+aléatoires de variables. Robuste aux valeurs extrêmes et peu sensible à la normalisation,
+elle exige en revanche un encodage tabulaire de l'historique (décalages et statistiques de
+fenêtre).
+
+\paragraph{Réseaux récurrents et convolutifs.} Les réseaux LSTM~\parencite{hochreiter1997long}
+résolvent le problème du gradient évanouissant grâce à des portes d'entrée, d'oubli et
+de sortie, et sont devenus un standard pour les séries hydrologiques et
+hydro-météorologiques~\parencite{kratzert2018rainfall}. Les architectures purement
+convolutives ont été revisitées pour la modélisation séquentielle~: le TCN
+de~\parencite{bai2018empirical} combine convolutions dilatées, masquage causal et connexions
+résiduelles, ce qui lui confère un champ récepteur exponentiellement croissant et une
+parallélisation complète sur l'axe temporel. Des comparaisons systématiques de sept
+architectures profondes~\parencite{lara2021experimental} et des synthèses
+méthodologiques~\parencite{wang2019review} montrent néanmoins que l'écart entre familles est
+souvent modéré et dépend fortement de la tâche.
+
+\paragraph{Apprentissage profond et ressources hydriques.} En hydrologie, l'apprentissage profond
+a été appliqué à la prévision de débit, à la détection d'anomalies et à la
+modélisation de processus physiques~\parencite{reichstein2019deep}, avec des gains
+conditionnés par la disponibilité et la qualité des observations. La formulation des
+cellules récurrentes utilisée ici suit la décomposition usuelle
+de~\parencite{sherstinsky2020fundamentals}.
+
+\paragraph{Positionnement.} Le paysage ne fait apparaître aucun consensus sur la meilleure
+famille de modèles. La contribution d'AquaSmart est méthodologique~: la
+\cref{sec:methodologie} décrit un protocole commun aux quatre familles, la
+\cref{sec:resultats} rapporte des valeurs vérifiées, y compris lorsqu'elles ne confirment
+pas la supériorité des modèles profonds, et la \cref{sec:discussion} en discute la portée.

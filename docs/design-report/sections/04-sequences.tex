@@ -1,0 +1,84 @@
+\clearpage
+% =============================================================================
+\section{Diagrammes de s\'equence}
+
+\subsection{Import d'un fichier de mesures}
+
+\begin{figure}[H]
+\centering
+\resizebox{.98\linewidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \foreach \i/\n in {0/Op\'erateur, 33/Tableau de bord, 83/measurement-service, 148/PostgreSQL} {
+    \node[actor,minimum width=26mm,minimum height=9mm] (a\i) at (\i,0) {\n};
+    \draw[line] (\i,-6) -- (\i,-84);
+  }
+  \draw[flow] (0,-13) -- node[lbl,above]{\tiny POST /api/data/import (multipart)} (33,-13);
+  \draw[flow] (33,-21) -- node[lbl,above]{\tiny POST /api/data/import} (83,-21);
+
+  \node[note,anchor=north west,text width=52mm] (n1) at (85,-27)
+    {valider en-t\^etes, types et codes d'unit\'e ;\\
+     horodatages croissants, sans doublon ;\\
+     fr\'equence d\'eduite $\approx$ fr\'equence d\'eclar\'ee ;\\
+     aucune valeur manquante};
+
+  \draw[flow] (83,-52) -- node[lbl,above]{\tiny INSERT batch + import\_job} (148,-52);
+  \draw[ret,dashed] (148,-62) -- node[lbl,above]{\tiny commit} (83,-62);
+  \draw[ret,dashed] (83,-71) -- node[lbl,above]{\tiny 201 \{seriesId, rows, rejected\}} (33,-71);
+  \draw[ret,dashed] (33,-81) -- node[lbl,above]{\tiny 201 Created} (0,-81);
+\end{tikzpicture}}
+\caption{Import : le fichier est int\'egralement valid\'e avant la premi\`ere \'ecriture. En cas d'erreur, le corps de r\'eponse indique la ligne fautive et aucune ligne n'est persist\'ee.}
+\label{fig:seq-import}
+\end{figure}
+
+\subsection{G\'en\'eration d'une pr\'evision}
+
+\begin{figure}[H]
+\centering
+\resizebox{.98\linewidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \foreach \i/\n in {0/Op\'erateur, 30/forecast-service, 68/measurement-service, 108/ai-inference, 155/PostgreSQL} {
+    \node[actor,minimum width=26mm,minimum height=9mm] (a\i) at (\i,0) {\n};
+    \draw[line] (\i,-6) -- (\i,-100);
+  }
+  \draw[flow] (0,-13) -- node[lbl,above]{\tiny \{seriesId, modelId, horizon\}} (30,-13);
+  \draw[flow] (30,-21) -- node[lbl,above]{\tiny GET /series/\{id\}/window} (68,-21);
+  \draw[ret,dashed] (68,-30) -- node[lbl,above]{\tiny fen\^etre de $L$ pas} (30,-30);
+
+  \node[note,anchor=north west,text width=46mm] (n1) at (32,-36)
+    {assez de points ? fr\'equence conforme ? trous ?\\
+     dataset du mod\`ele $=$ dataset de la s\'erie ?\\
+     \textbf{sinon : 422, aucun appel}};
+
+  \draw[flow,accent2] (30,-66) -- node[lbl,above]{\tiny POST /predict} (108,-66);
+  \node[note,anchor=north west,text width=38mm] (n2) at (110,-72)
+    {standardiser $\rightarrow$ inf\'erer $\rightarrow$ d\'enormaliser};
+  \draw[ret,dashed,accent2] (108,-88) -- node[lbl,above]{\tiny \{values, version, latencyMs\}} (30,-88);
+  \draw[flow] (30,-96) -- node[lbl,above]{\tiny INSERT prediction + values} (155,-96);
+\end{tikzpicture}}
+\caption{Pr\'evision. La v\'erification d'ad\'equation pr\'ec\`ede tout appel r\'eseau : un refus ne consomme ni temps d'inf\'erence ni \'ecriture.}
+\label{fig:seq-forecast}
+\end{figure}
+
+\subsection{\'Evaluation d'une alerte}
+
+\begin{figure}[H]
+\centering
+\resizebox{.98\linewidth}{!}{\begin{tikzpicture}[x=1mm,y=1mm,font=\scriptsize]
+  \foreach \i/\n in {0/Planificateur, 40/alert-service, 84/forecast-service, 126/measurement-service, 166/PostgreSQL} {
+    \node[actor,minimum width=26mm,minimum height=9mm] (a\i) at (\i,0) {\n};
+    \draw[line] (\i,-6) -- (\i,-100);
+  }
+  \draw[flow] (0,-13) -- node[lbl,above]{\tiny POST /evaluations} (40,-13);
+  \draw[flow] (40,-21) -- node[lbl,above]{\tiny GET observations} (128,-21);
+  \draw[ret,dashed] (128,-30) -- node[lbl,above]{\tiny valeur mesur\'ee} (40,-30);
+  \draw[flow] (40,-38) -- node[lbl,above]{\tiny GET predictions} (84,-38);
+  \draw[ret,dashed] (84,-47) -- node[lbl,above]{\tiny valeur pr\'edite} (40,-47);
+
+  \node[note,anchor=north west,text width=48mm] (n1) at (42,-53)
+    {comparer aux seuils des r\`egles actives ;\\
+     cl\'e de d\'eduplication $\rightarrow$ ON CONFLICT};
+
+  \draw[flow] (40,-84) -- node[lbl,above]{\tiny INSERT alerts} (166,-84);
+  \draw[ret,dashed] (40,-97) -- node[lbl,above]{\tiny 200 \{evaluated, created, skipped\}} (0,-97);
+\end{tikzpicture}}
+\caption{\'Evaluation : la m\^eme requ\^ete est idempotente. Un \'ev\'enement d\'ej\`a signal\'e dans la m\^eme fen\^etre de d\'eduplication ne cr\'ee pas de doublon.}
+\label{fig:seq-alerte}
+\end{figure}

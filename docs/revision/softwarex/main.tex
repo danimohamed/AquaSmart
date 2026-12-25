@@ -1,0 +1,224 @@
+%%
+%% Copyright 2026 Elsevier Ltd
+%%
+%% This file is part of the 'Elsarticle Bundle'.
+%% ---------------------------------------------
+%%
+%% It may be distributed under the conditions of the LaTeX Project Public
+%% License, either version 1.2 of this license or (at your option) any
+%% later version.  The latest version of this license is in
+%%    http://www.latex-project.org/lppl.txt
+%% and version 1.2 or later is part of all distributions of LaTeX
+%% version 1999/12/01 or later.
+%%
+%% The list of all files belonging to the 'Elsarticle Bundle' is
+%% given in the file `manifest.txt'.
+%%
+
+%% Template article for Elsevier's document class `elsarticle'
+%% with numbered style bibliographic references
+%% SP 2008/03/01
+
+\documentclass[preprint,12pt, a4paper]{elsarticle}
+
+%% Adaptation française du modèle SoftwareX fourni pour AquaSmart.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern,amssymb,graphicx,array,tabularx,booktabs}
+\usepackage{xcolor}
+\definecolor{encre}{HTML}{14578A}
+\usepackage[colorlinks=true,allcolors=encre,pdfencoding=auto,
+pdftitle={AquaSmart : du relevé de consommation à l'alerte},
+pdfauthor={Mohamed Dani, Hamza Simou, Ahmed Benidar}]{hyperref}
+\urlstyle{same}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{.45em}
+\setlength{\emergencystretch}{2em}
+\journal{SoftwareX}
+\newcommand{\debit}{\ensuremath{\mathrm{m}^3/\mathrm{h}}}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\source}[2]{\href{https://github.com/danimohamed/AquaSmart/blob/87b9d4740d5265a5a422aa97aa8adb9c752e6ab3/#1}{#2}}
+\newcommand{\capture}[3]{\begin{figure}[!ht]\centering
+\includegraphics[width=#2\linewidth]{figures/#1.png}
+\caption{\small #3}\label{fig:#1}\end{figure}}
+\begin{document}
+\renewcommand{\labelenumii}{\arabic{enumi}.\arabic{enumii}}
+\begin{frontmatter}
+\title{AquaSmart : prévision de la demande en eau et gestion des alertes par microservices}
+\author{Mohamed Dani}
+\author{Hamza Simou}
+\author{Ahmed Benidar}
+\address{Département d'informatique, École Marocaine des Sciences de l'Ingénieur (EMSI), Maroc}
+\begin{abstract}
+AquaSmart permet de prévoir la consommation d'eau d'un quartier pour l'heure suivante, puis de confronter cette estimation au relevé du compteur. Cinq services Spring Boot gèrent la connexion, les mesures, les prévisions, les alertes et le journal d'activité. Une interface React permet de sélectionner une série et un modèle, tandis qu'un service FastAPI exécute les réseaux entraînés. Chaque prévision conserve sa date cible, sa source et la version du modèle. Nous illustrons le fonctionnement du logiciel sur une série horaire de 46\,026 observations. À un seuil de 3\,500~\debit, le TCN détecte 89 dépassements horaires de plus que le LSTM sur le jeu de test, au prix de 17 fausses alertes supplémentaires.
+\end{abstract}
+\begin{keyword}
+gestion de l'eau \sep microservices \sep séries temporelles \sep prévision à un pas \sep surveillance des seuils
+\end{keyword}
+\end{frontmatter}
+\clearpage
+\section*{Required Metadata}
+\subsection*{Current code version}
+\begin{table}[!h]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.32}
+\begin{tabularx}{\linewidth}{|l|>{\raggedright\arraybackslash}p{.37\linewidth}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Nr.}&\textbf{Code metadata description}&\textbf{AquaSmart}\\\hline
+C1 & Current code version & Extension locale de la version 1.0.0, base Git \code{87b9d47}.\\\hline
+C2 & Permanent GitHub link to code/repository used for this code version &
+\href{https://github.com/danimohamed/AquaSmart/tree/87b9d4740d5265a5a422aa97aa8adb9c752e6ab3}{danimohamed/AquaSmart, base expérimentale publiée}.\\\hline
+C3 & Legal Code License & Aucune licence générale du code indiquée dans cette révision.\\\hline
+C4 & Code versioning system used & Git et GitHub.\\\hline
+C5 & Software code languages, tools, and services used & Java 21, Spring Boot 3.5.7, JPA, Flyway, PostgreSQL, Python, FastAPI, NumPy, TypeScript et React 19.\\\hline
+C6 & Compilation requirements, operating environments \& dependencies & Démonstration sous Windows avec JDK 21, Maven 3.9, Python 3.12 ou 3.13, Node.js 22.12 ou ultérieur et Docker Compose avec PostgreSQL 16. Poids et données de référence inclus.\\\hline
+C7 & If available Link to developer documentation/manual &
+\source{README.md}{Installation et prise en main}, \source{docs/MODEL_INTEGRATION.md}{intégration des modèles} et \source{report/rapport-de-realisation.pdf}{rapport de réalisation}.\\\hline
+C8 & Support email for questions & Aucune adresse de support dédiée publiée dans le dépôt.\\\hline
+\end{tabularx}
+\caption{Code metadata. Les liens identifient la base publiée. Les extensions logicielles sont décrites pour la version locale.}
+\end{table}
+
+\textbf{Périmètre de la version.} La version locale réunit les cinq services Java et le registre Eureka, leur bibliothèque commune, le moteur d'inférence, le tableau de bord et les données nécessaires à une démonstration locale. Le projet associé AquaSmart\_DL documente les expériences qui ont précédé l'intégration des modèles. L'application utilise leurs poids déjà entraînés.
+\clearpage
+
+\section{Motivation et intérêt}
+\label{sec:motivation}
+Un quartier consomme habituellement moins d'eau la nuit qu'en début de journée. Si la consommation prévue pour dix heures dépasse un seuil de surveillance, l'opérateur peut se préparer à vérifier le relevé. Une heure plus tard, il doit pouvoir répondre à deux questions distinctes. Le dépassement a-t-il eu lieu ? De combien le modèle a-t-il surestimé ou sous-estimé le débit réel ?
+
+Pour répondre à ces questions, il faut retrouver la série, l'unité, le dernier instant connu au moment du calcul et la version du modèle. Une comparaison avec le dernier relevé affiché serait trompeuse si celui-ci ne correspondait pas à l'heure prévue. AquaSmart associe donc chaque estimation à un instant cible et conserve séparément les événements issus des mesures et ceux issus des prévisions.
+
+\capture{overview}{1}{Accueil d'AquaSmart dans la démonstration locale. La courbe des mesures et les prévisions récentes permettent de retrouver une série puis d'examiner un résultat individuel.}
+
+Les modèles à mémoire longue (LSTM) \cite{lstm} et les réseaux convolutifs temporels (TCN) \cite{tcn} traitent des historiques ordonnés. AquaSmart les rend accessibles depuis la même interface. L'opérateur peut ainsi changer de modèle en gardant la série, la durée d'observation et l'heure cible constantes.
+\clearpage
+
+\section{Description du logiciel}
+\subsection{Architecture logicielle}
+La figure~\ref{fig:architecture} décrit le déploiement Docker Compose. Nginx transmet les requêtes de React aux cinq services Spring Boot. Eureka enregistre les instances. Les appels HTTP utilisent les noms DNS du réseau Compose. Quatre schémas PostgreSQL séparent les mesures, les prévisions, les alertes et l'activité.
+
+\capture{architecture}{.91}{Architecture locale. Les flèches orange représentent deux livraisons indépendantes du même identifiant de prévision.}
+
+\textbf{Mesures et calcul.} Measurement (8081) valide les séries et fournit les fenêtres demandées. Forecast (8082) choisit le modèle compatible, appelle FastAPI (8000) puis archive la prévision et la compare au relevé disponible.
+
+\textbf{Accès et suivi.} Auth (8084) émet le jeton de connexion. Alert (8083) applique les seuils et suit les notifications. Activity (8085) enregistre une entrée par prévision reçue et expose les 50 dernières réceptions.
+\clearpage
+
+\subsection{Fonctionnalités et données}
+Le tableau de bord React utilise TypeScript, TanStack Query pour les appels aux API et Recharts pour les courbes. Dans la vue \emph{Series}, l'utilisateur choisit une variable et vérifie son unité et sa fréquence. Il peut afficher les cent dernières observations tout en consultant les statistiques de la série complète.
+
+\textbf{Importation.} Les routes \code{/api/data/import} et \code{/api/data/import/json} acceptent respectivement des fichiers CSV et des données JSON. Le service contrôle la colonne temporelle, les variables et la cadence. Il trie les lignes et signale les dates invalides, les doublons et les valeurs manquantes. Cette validation évite de traiter silencieusement une heure absente comme une consommation nulle.
+
+\begin{table}[!h]\centering\small
+\caption{Séries de référence livrées avec le moteur. Le nombre de lignes décrit chaque instantané avant la construction des fenêtres.}
+\label{tab:data}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llll@{}}
+\toprule
+Source & Cible & Pas & Lignes\\\midrule
+KIT et Siemens AG \cite{kit} & Demande (\debit) & 1 heure & 46\,026\\
+USGS, Potomac \cite{usgs} & Débit (ft$^3$/s) & 1 jour & 3\,652\\
+Jena Climate \cite{jena} & Température ($^\circ$C) & 1 heure & 70\,129\\\bottomrule
+\end{tabular*}
+\end{table}
+
+\textbf{Choix du modèle.} Seule la première série mesure la demande en eau. La série du Potomac permet de tester un pas journalier et celle de Jena une autre variable horaire. Chaque jeu possède six versions, obtenues en combinant deux architectures et trois tailles de fenêtre, soit 18 entrées au total. Un historique de 48 pas représente deux jours sur le KIT et 48 jours sur le Potomac.
+
+\textbf{Origine des entrées.} Le mode \code{SERIES} lit les observations importées. Le mode \code{EXPLICIT} reçoit les lignes fournies par le client. Les modes \code{REFERENCE\_SNAPSHOT} et \code{REFERENCE\_LIVE} permettent de consulter les données de référence. Seule la série USGS dispose d'une extension en ligne. La démonstration sur la demande en eau repose sur des données historiques.
+
+\textbf{Compatibilité.} Le registre indique le nom des variables, leur ordre, les unités, le pas et les paramètres de normalisation. La persistance et la forêt aléatoire servent de références dans le carnet d'expérimentation. Le service de prévision accepte les familles LSTM et TCN.
+
+\textbf{Accès.} Après connexion, React transmet un JWT valable une heure. Spring Security vérifie sa signature et ses rôles. Le profil \code{VIEWER} consulte les données et \code{OPERATOR} peut notamment importer une série. HTTP Basic reste disponible pour les échanges techniques.
+\clearpage
+
+\subsection{Calcul et traçabilité d'une prévision}
+La figure~\ref{fig:forecast} montre la sélection du TCN pour une fenêtre de 48~heures. Le service Java vérifie la série, la longueur et l'unité avant de solliciter le moteur. Dans le cas du KIT, la matrice d'entrée comprend 48 lignes et quatre colonnes, dans l'ordre \emph{Consumption}, \emph{Temperature}, \emph{Rain} et \emph{Sun}.
+
+\capture{forecast}{1}{Préparation de la demande de calcul. L'interface indique les variables requises et la durée de l'historique pour la version choisie.}
+
+\textbf{Exécution.} Le moteur associe au modèle ses poids et les statistiques calculées sur l'entraînement. Pour chaque variable $j$, il transforme $x_{t,j}$ en $(x_{t,j}-\mu_j)/\sigma_j$. NumPy exécute le réseau, puis le service ramène la sortie à l'unité de la cible. L'appel \code{POST /predict} retourne une seule valeur horodatée. L'horizon reste fixé à un pas, quelle que soit la longueur de l'historique.
+
+\textbf{Historique.} Le service crée une entrée \code{PENDING}, puis enregistre le résultat sous l'état \code{COMPLETED}. Il conserve une tentative en échec sous l'état \code{FAILED} si le moteur est indisponible. Une fenêtre refusée pour une erreur de validation est écartée. Les écritures successives permettent de distinguer un incident d'exécution d'une demande invalide. La recherche par série, date, modèle ou état permet de retrouver le calcul.
+\clearpage
+
+\section{Exemples d'utilisation}
+\subsection{Rejouer une heure connue}
+Dans la vue \emph{Series}, l'opérateur choisit la consommation du quartier KIT, relève son identifiant et sélectionne \emph{Forecast this series}. Pour prévoir une heure déjà mesurée, le client peut envoyer à \code{POST /api/predictions} la requête suivante en remplaçant la valeur de \code{seriesId} par l'UUID obtenu.
+
+{\small\begin{verbatim}
+{
+  "seriesId": "<UUID de la serie Consumption>",
+  "model": "TCN", "sequenceLength": 48, "horizon": 1,
+  "inputSource": "SERIES",
+  "beforeTimestamp": "2021-04-01T10:00:00Z"
+}
+\end{verbatim}}
+La borne est exclusive. La dernière ligne de la fenêtre correspond à 9~h UTC. Le relevé de 10~h reste disponible pour la comparaison.
+
+\capture{comparison}{.86}{Comparaison du 1\textsuperscript{er} avril 2021 à 10~h UTC. La prévision de 3\,533,75~\debit{} sous-estime la mesure de 3\,799~\debit{} de 265,25~\debit.}
+
+\clearpage
+\subsection{Distinguer une alerte anticipée d'une alerte mesurée}
+Considérons une règle qui surveille les prévisions et déclenche un avertissement au-dessus de 3\,500~\debit{} dès le premier point. Dans l'exemple précédent, le modèle dépasse ce seuil de 33,75~\debit. La mesure dépasse ensuite la même borne de 299~\debit. Le modèle a donc correctement anticipé le franchissement tout en sous-estimant son amplitude.
+
+\capture{alerts}{.77}{Règles et alertes de la démonstration. La source de la règle indique si le seuil s'applique à une prévision ou à une observation. Les valeurs choisies illustrent le logiciel et ne constituent pas des consignes d'exploitation.}
+
+Le service conserve la source de chaque événement. Une règle sur les mesures peut exiger plusieurs observations consécutives du même côté du seuil pour écarter un pic isolé. Les seuils critiques permettent de moduler la gravité. L'opérateur peut acquitter une alerte, examiner son évolution et consulter les tentatives de notification par console, courriel ou webhook selon la configuration.
+\clearpage
+
+\section{Impact}
+\subsection{Séparer la précision numérique de la décision}
+Dans le cas de dix heures, l'erreur absolue représente environ 7\,\% du relevé. Un opérateur qui surveille uniquement la borne de 3\,500~\debit{} reçoit pourtant le signal attendu. Si la borne avait été de 3\,700~\debit, la même prévision aurait manqué le dépassement. Ces deux lectures d'un seul événement illustrent l'intérêt de garder la prévision numérique en plus de l'état de l'alerte.
+
+Pour quantifier cet effet, nous avons repris les fichiers de prédictions de test du projet d'entraînement AquaSmart\_DL pour les 6\,857 heures communes aux deux modèles du KIT à 48 pas. Pour chaque heure, nous comparons séparément la prévision et la mesure à une borne stricte. Une alerte est fausse si seule la prévision dépasse la borne. Un dépassement est manqué si seule la mesure la dépasse.
+
+\begin{table}[!h]
+\centering\small
+\caption{Rejeu hors ligne des seuils. Les nombres comptent des heures, avant tout regroupement en incidents ou acquittement.}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr rr r@{}}
+\toprule
+Modèle & Seuil (\debit) & Détectés & Manqués & Fausses alertes\\\midrule
+LSTM & 3\,500 & 956 & 415 & 110\\
+TCN & 3\,500 & 1\,045 & 326 & 127\\\midrule
+LSTM & 3\,700 & 602 & 287 & 69\\
+TCN & 3\,700 & 638 & 251 & 92\\\bottomrule
+\end{tabular*}
+\end{table}
+
+À 3\,500~\debit, le TCN détecte 1\,045 des 1\,371 dépassements observés, soit 76,2\,\%, contre 69,7\,\% pour le LSTM. Ce gain s'accompagne de 17 fausses alertes supplémentaires. À 3\,700~\debit, l'écart se resserre à 36 détections supplémentaires pour 23 fausses alertes de plus. Le choix dépend donc du coût relatif d'un dépassement manqué et d'une vérification inutile.
+
+Sur les mêmes heures, le \source{ai-inference/artifacts/registry.json}{registre} donne une erreur absolue moyenne de 174,31~\debit{} pour le TCN et de 194,17~\debit{} pour le LSTM. La comparaison par seuil rend visible un arbitrage que cette moyenne ne décrit pas.
+
+\subsection{Reproductibilité de l'inférence}
+Le \source{ai-inference/artifacts/equivalence_report.json}{rapport d'équivalence} compare les réseaux PyTorch et leur exécution NumPy sur 35~fenêtres par version, soit 630~comparaisons. L'écart absolu maximal sur la sortie normalisée est de $4{,}36\times10^{-7}$ pour une tolérance de $10^{-4}$. Les 18~versions satisfont les contrôles. Cette vérification porte sur la fidélité du calcul après export et ne mesure pas l'erreur de prévision sur le terrain.
+\clearpage
+
+\subsection{Vérification et limites d'exploitation}
+La vue de supervision rassemble l'état des services et le catalogue (figure~\ref{fig:health}). Après l'archivage, Forecast publie l'identifiant dans RabbitMQ. Une file déclenche l'évaluation des seuils et l'autre alimente Activity. La clé primaire du journal évite de compter deux fois une livraison répétée. Une panne entre l'écriture SQL et la publication peut toutefois laisser un événement absent. La réception d'un identifiant ne prouve pas qu'une notification a été envoyée.
+
+\capture{health}{.94}{Supervision de la démonstration locale avec les trois jeux de données. Le lancement limité au KIT charge un seul jeu.}
+
+Les essais locaux ont abouti pour 74 tests Java, 88 tests Python et 64 tests d'interface. Ils couvrent notamment le contrôle des imports, les contrats entre services, la sélection du modèle et l'évaluation des seuils. Le contrôle du manifeste a également confirmé la concordance des 21 fichiers vérifiés. Ces résultats ne constituent pas un essai de charge.
+
+La demande étudiée provient d'un seul quartier. Les deux autres sources éprouvent la gestion de fréquences et de variables différentes. Elles ne démontrent pas la transférabilité des modèles à d'autres réseaux d'eau. Aucune mesure d'adoption commerciale, d'économie d'eau ou de réduction des coûts en exploitation n'est disponible pour cette version.
+\clearpage
+
+\section{Conclusions}
+AquaSmart permet de suivre une prévision depuis le choix des observations jusqu'à sa vérification sur un relevé ultérieur. La séparation entre mesures, calcul et alertes rend visible l'origine d'un incident. Le cas du KIT montre qu'un même écart numérique peut conduire à deux décisions différentes selon le seuil retenu. Une évaluation sur plusieurs quartiers devrait mesurer conjointement les erreurs de débit, les dépassements manqués et le volume de notifications à examiner.
+
+\section*{Remerciements}
+Les auteurs remercient les équipes qui mettent à disposition les séries du KIT et de Siemens AG, de l'USGS et de Jena. Le schéma reprend des icônes du projet \href{https://github.com/devicons/devicon}{Devicon} sous \source{docs/assets/DEVICON-LICENSE.txt}{licence MIT}.
+
+\begin{thebibliography}{00}
+\small
+\bibitem{lstm} S. Hochreiter, J. Schmidhuber. Long short-term memory. Neural Computation 9 (1997), 1735--1780. \href{https://doi.org/10.1162/neco.1997.9.8.1735}{doi:10.1162/neco.1997.9.8.1735}.
+\bibitem{tcn} S. Bai, J. Z. Kolter, V. Koltun. An empirical evaluation of generic convolutional and recurrent networks for sequence modeling (2018). \href{https://arxiv.org/abs/1803.01271}{arXiv:1803.01271}.
+\bibitem{kit} A. Weyrauch et al. Hourly Water Demand of a Mixed District Recorded by Supplier. Zenodo (2024). \href{https://doi.org/10.5281/zenodo.11045013}{doi:10.5281/zenodo.11045013}.
+\bibitem{usgs} U.S. Geological Survey. \href{https://waterdata.usgs.gov/monitoring-location/01646500/}{Potomac River near Washington, DC, Little Falls Pump Station}. Site 01646500.
+\bibitem{jena} Max Planck Institute for Biogeochemistry. \href{https://www.bgc-jena.mpg.de/wetter/}{Weather data from the station Jena, Germany}.
+\end{thebibliography}
+
+\section*{Current executable software version}
+Depuis la racine, \code{python scripts/compose.py -{}-ci} compile les services et le frontal puis lance Docker Compose. L'interface écoute sur \url{http://127.0.0.1:8080/}. Jenkins propose un contrôle local des services et du registre. Le \code{Jenkinsfile} décrit la construction et les tests sur un agent équipé. Ces contrôles logiciels ne modifient ni les poids ni les résultats expérimentaux.
+\end{document}

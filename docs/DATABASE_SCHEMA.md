@@ -1,5 +1,7 @@
 # AquaSmart — Database Schema
 
+> **Scope: original application.** This document describes the baseline before JWT and event delivery. Use the [current deployment and API notes](COMPOSE.md) and [project README](../README.md) for current commands, roles, ports and new services.
+
 **Engine:** PostgreSQL 16
 **Migrations:** Flyway (one directory per service, `src/main/resources/db/migration`)
 

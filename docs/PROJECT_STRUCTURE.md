@@ -1,5 +1,7 @@
 # AquaSmart (application) — Project Structure
 
+> **Scope: original application.** This document describes the baseline before JWT and event delivery. Use the [current deployment and API notes](COMPOSE.md) and [project README](../README.md) for current commands, roles, ports and new services.
+
 The runnable application: four services, a dashboard, deployment assets and the
 runtime copy of the inference artifacts. The scientific project is its sibling,
 [`../AquaSmart_DL`](../AquaSmart_DL).

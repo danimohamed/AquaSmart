@@ -1,0 +1,22 @@
+server:
+  port: 8085
+spring:
+  application:
+    name: activity-service
+  flyway:
+    schemas: activity
+    default-schema: activity
+aquasmart:
+  security:
+    user: ${AQUASMART_API_USER:viewer}
+    password: ${AQUASMART_API_PASSWORD:}
+    admin-user: ${AQUASMART_API_ADMIN_USER:operator}
+    admin-password: ${AQUASMART_API_ADMIN_PASSWORD:}
+
+eureka:
+  client:
+    enabled: ${DISCOVERY_ENABLED:false}
+    service-url:
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true

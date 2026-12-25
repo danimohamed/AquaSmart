@@ -1,0 +1,73 @@
+\section{Discussion et limites}
+\label{sec:discussion}
+
+\subsection{Pourquoi le TCN domine sur la consommation réelle}
+
+Sur la consommation réelle, le TCN devance tous les modèles et réduit le RMSE de 50,56~\% par
+rapport à la persistance. Trois éléments peuvent contribuer à ce résultat.
+\textbf{(i) Un champ récepteur adapté}~: avec $k=5$ et des dilations $\{1,2,4,8\}$, le champ récepteur théorique atteint 121~pas. La fenêtre de 48~heures limite l'historique effectif à deux cycles journaliers. Elle ne couvre pas une semaine entière.
+\textbf{(ii) Des gradients stables}~: contrairement au LSTM, dont l'état récurrent propage
+l'information séquentiellement, le TCN transforme toute la fenêtre en parallèle et dispose de
+connexions résiduelles qui facilitent l'optimisation~\parencite{bai2018empirical}.
+\textbf{(iii) Un signal périodique}~: le cycle de consommation est régulier, les convolutions
+le captent efficacement et filtrent mieux le bruit qu'une récurrence sensible à l'accumulation
+d'erreurs.
+
+La forêt aléatoire arrive en deuxième position pour la MAE et le RMSE sur le KIT. Elle demande 8,4~fois moins de temps d'entraînement et environ 17~fois moins de temps d'inférence que le TCN. Pour un opérateur privilégiant le coût et la simplicité de maintenance,
+c'est un compromis solide, en accord avec les recommandations pratiques de la
+littérature~\parencite{lara2021experimental,wang2019review}.
+
+\subsection{Pourquoi la hiérarchie change selon le jeu}
+
+Trois facteurs pourraient expliquer le changement de classement sur l'USGS. Le débit est gouverné par
+des événements extrêmes~: la mémoire récurrente du LSTM réagit plus progressivement aux
+montées brutales, alors que le TCN, plus réactif, est sensible aux décalages de phase sur les
+pointes (le 95\textsuperscript{e} centile d'erreur absolue est de 13\,444~ft$^3$\,s$^{-1}$ pour le
+LSTM contre 13\,721 pour le TCN). À une résolution journalière, $L=48$ couvre 48~jours d'une
+dynamique physique non périodique, où les convolutions dilatées perdent leur avantage.
+Enfin, avec 501~fenêtres de test seulement, quelques épisodes extrêmes déterminent fortement
+le RMSE. Sur Jena, série lisse et périodique, le TCN excelle~: la logique d'ensemble est donc
+cohérente --- plus la série est régulière, plus les convolutions dilatées sont
+avantageuses~; plus elle est marquée par des événements rares, plus la mémoire récurrente
+devient compétitive.
+
+\subsection{Portée écologique de la substitution}
+
+Jena ne mesure pas la consommation d'eau~: les résultats obtenus sur ce jeu constituent une
+\emph{preuve de comportement} des modèles sur une série environnementale continue, et non une
+performance de prévision de la demande. Seul le jeu KIT fonde les recommandations
+opérationnelles, l'USGS apportant un troisième régime (séries hydrologiques à
+événements) nécessaire pour ne pas généraliser à partir d'une seule dynamique.
+
+\subsection{Limites déclarées}
+
+Les limites sont de nature différente et n'ont pas le même poids.
+
+\begin{itemize}
+  \item \textbf{Données.} Jena est un substitut météorologique~; la consommation réelle
+  n'est couverte que par un district mixte allemand sur 2016--2021. Une cible du test KIT
+  (0,015~\%) est issue d'une propagation avant et 502~heures d'entraînement reposent sur un
+  profil reconstruit. La résolution journalière de l'USGS lisse les pics infra-journaliers et
+  sa période de test 2018--2019 est peu riche en crues.
+  \item \textbf{Taille des échantillons.} Les jeux diffèrent de plusieurs ordres de grandeur
+  (10\,472, 501 et 6\,857~fenêtres de test)~: seules les comparaisons \emph{intra-jeu} sont
+  solides.
+  \item \textbf{Méthodologie.} Un seul découpage chronologique est utilisé~; une validation
+  croissante glissante donnerait des estimations de variance plus solides. La grille est bornée et
+  conduite à $L=48$ uniquement, l'encodage diffère entre familles et l'entraînement CPU avec
+  un budget d'époques limité pourrait modifier le classement fin LSTM/TCN sur l'USGS, où
+  l'écart de RMSE est de 4,2~\%.
+  \item \textbf{Horizon et incertitude.} Seul l'horizon $H=1$ est évalué, alors que la
+  planification des pompes exige souvent 6 à 24~heures, et aucun intervalle de prédiction
+  n'est produit~: l'incertitude n'est pas quantifiée.
+  \item \textbf{Logiciel.} Les coûts d'inférence sont mesurés sur un poste unique, sans test
+  de charge concurrent, et ni la surveillance de dérive ni le réentraînement automatisé ne
+  sont implémentés.
+\end{itemize}
+
+Les conclusions principales --- supériorité des modèles appris sur la persistance, bon
+compromis du TCN sur une série périodique, avantage de la mémoire récurrente sur les
+événements rares --- sont robustes aux variations mesurées (arrondi, imputation, longueur de
+fenêtre). Les conclusions secondaires (classement fin LSTM/forêt aléatoire sur le KIT,
+LSTM/TCN sur l'USGS) doivent en revanche être considérées comme indicatives jusqu'à
+confirmation par une validation glissante sur plusieurs périodes.

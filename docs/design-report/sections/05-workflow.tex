@@ -1,0 +1,70 @@
+% =============================================================================
+\section{Workflow de pr\'evision et cha\^ine de pr\'e-traitement}
+
+\subsection{Les quatre v\'erifications bloquantes}
+
+Avant l'appel \`a l'IA, \code{forecast-service} construit la fen\^etre d'entr\'ee et
+la rejette si l'une des conditions suivantes n'est pas remplie. Chaque refus
+correspond \`a un code m\'etier stable dans la r\'eponse JSON.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{44mm}p{16mm}p{72mm}@{}}
+\toprule
+\textbf{Condition} & \textbf{HTTP} & \textbf{Code m\'etier et signification} \\
+\midrule
+Assez d'observations & 422 & \code{INSUFFICIENT\_HISTORY} --- moins de $L$ points disponibles. \\
+Fr\'equence conforme & 422 & \code{FREQUENCY\_MISMATCH} --- l'intervalle moyen ne correspond pas \`a la fr\'equence de la s\'erie. \\
+Aucun trou & 422 & \code{MISSING\_FEATURE\_VALUE} --- un pas manque ; aucun remplissage implicite. \\
+Dataset compatible & 422 & \code{INCOMPATIBLE\_MODEL} --- le mod\`ele et la s\'erie ne viennent pas du m\^eme dataset. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Pr\'e-traitement : identique \`a l'entra\^inement}
+
+La r\`egle structurante est que \textbf{le pr\'e-traitement vit dans
+l'artefact, pas dans le code appelant}. Chaque mod\`ele embarque ses moyennes et
+\'ecarts-types par feature, ainsi que l'ordre exact des features. Le service
+Python ne peut donc pas appliquer le scaler d'un dataset \`a un autre.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=7mm and 9mm]
+  \node[box,minimum width=30mm] (w) {fen\^etre brute\\\scriptsize $L\times F$, unit\'es physiques};
+  \node[box,right=of w,minimum width=30mm] (o) {r\'eordonnancement\\\scriptsize selon \code{feature\_names}};
+  \node[box,right=of o,fill=panel,minimum width=30mm] (s) {standardisation\\\scriptsize $x'=(x-\mu)/\sigma$};
+  \node[box,below=14mm of s,fill=panel,minimum width=30mm] (m) {mod\`ele\\\scriptsize LSTM ou TCN (numpy)};
+  \node[box,left=of m,minimum width=30mm] (d) {d\'enormalisation\\\scriptsize cible seule : $y'=\hat{y}\sigma_t+\mu_t$};
+  \node[box,left=of d,minimum width=30mm] (r) {r\'eponse\\\scriptsize horizon 1, unit\'e d\'eclar\'ee};
+
+  \draw[flow] (w) -- (o);
+  \draw[flow] (o) -- (s);
+  \draw[flow] (s) -- (m);
+  \draw[flow] (m) -- (d);
+  \draw[flow] (d) -- (r);
+
+  \node[note,below=7mm of o,text width=40mm]
+    {$\mu,\sigma$ lus dans le \code{.npz} du mod\`ele : jamais cod\'es en dur};
+\end{tikzpicture}
+\caption{Cha\^ine d'inf\'erence. Les param\`etres $\mu$ et $\sigma$ proviennent de l'artefact : il est impossible d'appliquer le scaler de Jena \`a une s\'erie KIT.}
+\label{fig:pretraitement}
+\end{figure}
+
+\subsection{Horizon : un pas, explicitement}
+
+Les mod\`eles livr\'es sont \textbf{mono-pas} : ils pr\'edisent le pas suivant
+($h=1$). Demander un horizon sup\'erieur renvoie \code{409 UNSUPPORTED\_HORIZON}.
+Une pr\'evision r\'ecursive a \'et\'e envisag\'ee puis \'ecart\'ee : elle
+propagerait l'erreur du mod\`ele sur elle-m\^eme et ne pourrait pas \^etre
+valid\'ee par les m\'etriques existantes. Elle est donc \textbf{document\'ee comme
+non support\'ee} plut\^ot que simul\'ee.
+
+\subsection{Ce que l'IA ne fait jamais}
+
+\begin{itemize}[leftmargin=1.2em]
+  \item Elle ne s'entra\^ine pas : les artefacts \code{.npz} contiennent les poids.
+  \item Elle ne lit pas la base : elle re\c{c}oit une matrice num\'erique.
+  \item Elle n'invente pas de valeur manquante : une dimension incorrecte est un \code{400}.
+  \item Elle ne choisit pas de mod\`ele : l'identifiant est fourni et r\'esolu dans le registre.
+\end{itemize}

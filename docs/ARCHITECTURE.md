@@ -1,5 +1,17 @@
 # AquaSmart — Application Architecture
 
+[![Current AquaSmart deployment, service calls, data ownership and message delivery](assets/architecture.png)](assets/architecture.png)
+
+[Editable drawing](assets/AquaSmart.drawio) · [Forecast sequence](assets/parcours-prevision.png) · [Deployment and API notes](COMPOSE.md)
+
+Nginx routes browser requests to five Spring Boot services. Auth issues the JWT. Forecast requests observations from Measurement and sends the selected window to FastAPI. After saving the prediction, Forecast publishes its ID to two RabbitMQ queues. Alert evaluates the thresholds and Activity records the event. Each of the four data-owning APIs has its own PostgreSQL schema.
+
+Docker Compose resolves service names. Eureka lists the Java instances, and the optional Jenkins job checks that the deployment responds.
+
+## Earlier design
+
+The following notes document the original prototype before JWT and event delivery. See the [current architecture](../README.md#software-architecture) for the deployed service list and ports.
+
 **Version:** 2.0.0 (microservices layer on top of the research project v1.1)
 **Audience:** reviewing jury, maintainers, future developers.
 
@@ -26,36 +38,7 @@ running exactly as before; the services consume its **outputs**.
 
 ---
 
-## 2. Target architecture (implemented)
-
-```
-                        ┌─────────────────────────────────────────────┐
-   browser              │  frontend (React 19 + Vite + nginx gateway) │
-                        │  10 pages, charts, forms, health view        │
-                        └───────────────┬─────────────────────────────┘
-                   /measurement/*  /forecast/*  /alert/*   (same origin)
-        ┌───────────────┬─────────────┴────────────┬──────────────────┐
-        ▼               ▼                          ▼                  ▼
-┌───────────────┐ ┌──────────────┐          ┌──────────────┐   (proxied)
-│ measurement-  │ │ forecast-    │─────────▶│ alert-       │
-│ service       │ │ service      │  alerts  │ service      │
-│ Spring Boot 3 │ │ Spring Boot 3│◀─────────│ Spring Boot 3│
-│ :8081         │ │ :8082        │  reading │ :8083        │
-└──────┬────────┘ └───┬──────┬───┘          └──────┬───────┘
-       │              │      │                     │
-       │  REST        │      │ REST (JSON)         │ REST
-       │              │      ▼                     │
-       │              │  ┌─────────────────────┐   │
-       │              └─▶│ ai-inference        │◀──┘
-       │                 │ FastAPI :8000       │
-       │                 │ numpy forward pass  │
-       │                 └─────────────────────┘
-       ▼
-┌──────────────────────────────────────────────┐
-│ PostgreSQL 16 (one database, three schemas)  │
-│  measurement.*   forecast.*   alert.*         │
-└──────────────────────────────────────────────┘
-```
+## 2. Initial service responsibilities
 
 | Service | Tech | Owns | Never touches |
 | --- | --- | --- | --- |

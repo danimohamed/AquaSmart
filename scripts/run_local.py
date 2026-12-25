@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HOME = Path(os.getenv("LOCALAPPDATA", Path.home() / ".local/share")) / "AquaSmart/demo"
 HOST = "127.0.0.1"
 DB, AI, WEB = 55433, 8010, 5173
-SERVICES = {"measurement": 8081, "alert": 8083, "forecast": 8082}
+SERVICES = {"auth": 8084, "measurement": 8081, "alert": 8083, "forecast": 8082}
 
 
 def url(port):
@@ -104,7 +104,7 @@ def start(stack, kit):
     for cmd in ("java", "node", "initdb", "pg_ctl", "psql", "createdb"):
         if not shutil.which(cmd):
             raise SystemExit(f"Add {cmd} to PATH before starting AquaSmart.")
-    jars = {name: ROOT / f"{name}-service/target/{name}-service-1.0.0.jar" for name in SERVICES}
+    jars = {name: ROOT / f"{name}-service/target/{name}-service-local.jar" for name in SERVICES}
     if not all(jar.is_file() for jar in jars.values()):
         raise SystemExit("Build the services with mvn -f backend/pom.xml package first.")
     if not (ROOT / "frontend/node_modules/vite/bin/vite.js").is_file():
@@ -117,9 +117,12 @@ def start(stack, kit):
                 raise SystemExit(f"Port {port} is busy. Check for a running instance of AquaSmart.")
     HOME.mkdir(parents=True, exist_ok=True, mode=0o700)
     password = start_database(stack)
-    operator = secrets.token_hex(24)
+    operator = secrets.token_hex(16)
+    (HOME / "local-operator.txt").write_text(operator)
+    print(f"Login: operator | Password file: {HOME / 'local-operator.txt'}")
+    import base64
     services = {f"{name.upper()}_SERVICE_URL": url(port) for name, port in SERVICES.items()}
-    java = dict(os.environ, **services, SERVER_ADDRESS=HOST, AI_INFERENCE_URL=url(AI),
+    java = dict(os.environ, **services, AQUASMART_JWT_SECRET=base64.b64encode(secrets.token_bytes(32)).decode(), MANAGEMENT_HEALTH_RABBIT_ENABLED="false", SERVER_ADDRESS=HOST, AI_INFERENCE_URL=url(AI),
                 SPRING_DATASOURCE_URL=f"jdbc:postgresql://{HOST}:{DB}/aquasmart",
                 SPRING_DATASOURCE_USERNAME="aquasmart", SPRING_DATASOURCE_PASSWORD=password,
                 AQUASMART_API_USER="viewer", AQUASMART_API_PASSWORD=secrets.token_hex(24),
@@ -133,7 +136,7 @@ def start(stack, kit):
                                 dict(java, SERVER_PORT=str(port)), url(port) + "/actuator/health"))
     if kit:
         import_kit(operator)
-    web = dict(os.environ, **services, VITE_API_USER="operator", VITE_API_PASSWORD=operator)
+    web = dict(os.environ, **services)
     processes.append(launch(stack, "frontend", ["node", "node_modules/vite/bin/vite.js",
                             "--host", HOST, "--port", str(WEB), "--strictPort"],
                             ROOT / "frontend", web, url(WEB)))

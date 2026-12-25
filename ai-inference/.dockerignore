@@ -10,3 +10,7 @@ artifacts/live_cache/
 .pytest_live_cache/
 tests/
 *.tmp
+
+.venv/
+exports/
+.env*

@@ -1,0 +1,223 @@
+name: aquasmart-next
+
+x-java-env: &java-env
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-aquasmart}
+  SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-aquasmart}
+  SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infrastructure/.env}
+  AQUASMART_API_USER: ${AQUASMART_API_USER:-viewer}
+  AQUASMART_API_PASSWORD: ${AQUASMART_API_PASSWORD:?set AQUASMART_API_PASSWORD in infrastructure/.env}
+  AQUASMART_API_ADMIN_USER: ${AQUASMART_API_ADMIN_USER:-operator}
+  AQUASMART_API_ADMIN_PASSWORD: ${AQUASMART_API_ADMIN_PASSWORD:?set AQUASMART_API_ADMIN_PASSWORD in infrastructure/.env}
+  AQUASMART_JWT_SECRET: ${AQUASMART_JWT_SECRET:?run scripts/configure.py}
+  DISCOVERY_ENABLED: "true"
+  EUREKA_URL: http://discovery-service:8761/eureka/
+  TZ: UTC
+
+x-events: &events
+  AQUASMART_EVENTS_ENABLED: "true"
+  SPRING_RABBITMQ_HOST: rabbitmq
+  SPRING_RABBITMQ_USERNAME: aqua
+  SPRING_RABBITMQ_PASSWORD: ${RABBIT_PASSWORD:?run scripts/configure.py}
+  SPRING_RABBITMQ_LISTENER_SIMPLE_RETRY_ENABLED: "true"
+  SPRING_RABBITMQ_LISTENER_SIMPLE_RETRY_MAX_ATTEMPTS: "4"
+  SPRING_RABBITMQ_LISTENER_SIMPLE_RETRY_INITIAL_INTERVAL: 2s
+  SPRING_RABBITMQ_LISTENER_SIMPLE_DEFAULT_REQUEUE_REJECTED: "false"
+
+services:
+  discovery-service:
+    build: ../discovery-service
+    ports: ["127.0.0.1:8761:8761"]
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    hostname: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: aqua
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD}
+      RABBITMQ_SERVER_ADDITIONAL_ERL_ARGS: "+S 2:2"
+    ports: ["127.0.0.1:15672:15672"]
+    volumes: ["mq-data:/var/lib/rabbitmq"]
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      retries: 15
+    restart: unless-stopped
+
+  auth-service:
+    build: ../auth-service
+    environment:
+      <<: *java-env
+    depends_on: [discovery-service]
+    restart: unless-stopped
+
+  activity-service:
+    build: ../activity-service
+    environment:
+      <<: [*java-env, *events]
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  jenkins:
+    image: jenkins/jenkins:lts-jdk21
+    profiles: ["ci"]
+    depends_on:
+      frontend:
+        condition: service_healthy
+    ports: ["127.0.0.1:8090:8080"]
+    environment:
+      JAVA_OPTS: "-Xmx512m -XX:ActiveProcessorCount=2 -Djenkins.install.runSetupWizard=false"
+      JENKINS_LOCAL_PASSWORD: ${JENKINS_LOCAL_PASSWORD}
+    volumes:
+      - jenkins-data:/var/jenkins_home
+      - ./jenkins/init.groovy:/var/jenkins_home/init.groovy.d/aquasmart.groovy:ro
+
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-aquasmart}
+      POSTGRES_USER: ${POSTGRES_USER:-aquasmart}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infrastructure/.env}
+      TZ: UTC
+    volumes:
+      - aquasmart-pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  ai-inference:
+    build: ../ai-inference
+    image: aquasmart/ai-inference:2
+    environment:
+      AQUASMART_ALLOW_ONLINE_DATA: ${AQUASMART_ALLOW_ONLINE_DATA:-true}
+      AQUASMART_LIVE_CACHE_DIR: /app/cache
+      TZ: UTC
+    volumes:
+      - aquasmart-live-cache:/app/cache
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys;sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health',timeout=3).status==200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+    restart: unless-stopped
+
+  measurement-service:
+    build: ../measurement-service
+    image: aquasmart/measurement-service:2
+    environment:
+      <<: *java-env
+      SERVER_PORT: 8081
+    depends_on:
+      discovery-service:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8081'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+
+  forecast-service:
+    build: ../forecast-service
+    image: aquasmart/forecast-service:2
+    environment:
+      <<: [*java-env, *events]
+      SERVER_PORT: 8082
+      MEASUREMENT_SERVICE_URL: http://measurement-service:8081
+      AI_INFERENCE_URL: http://ai-inference:8000
+      ALERT_SERVICE_URL: http://alert-service:8083
+      AI_INFERENCE_TIMEOUT_MS: ${AI_INFERENCE_TIMEOUT_MS:-60000}
+      FORECAST_REGISTRY_IMPORT: "true"
+      FORECAST_DEFAULT_SOURCE: ${FORECAST_DEFAULT_SOURCE:-snapshot}
+    depends_on:
+      discovery-service:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      measurement-service:
+        condition: service_healthy
+      ai-inference:
+        condition: service_healthy
+      alert-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8082'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+
+  alert-service:
+    build: ../alert-service
+    image: aquasmart/alert-service:2
+    environment:
+      <<: [*java-env, *events]
+      SERVER_PORT: 8083
+      MEASUREMENT_SERVICE_URL: http://measurement-service:8081
+      FORECAST_SERVICE_URL: http://forecast-service:8082
+      ALERT_POLL_ENABLED: ${ALERT_POLL_ENABLED:-true}
+      ALERT_NOTIFIER_CONSOLE: "true"
+      ALERT_NOTIFIER_WEBHOOK_URL: ${ALERT_NOTIFIER_WEBHOOK_URL:-}
+    depends_on:
+      discovery-service:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      measurement-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/127.0.0.1/8083'"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
+    restart: unless-stopped
+
+  frontend:
+    ports: ["127.0.0.1:8080:80", "127.0.0.1:5173:80"]
+    build: ../frontend
+    image: aquasmart/frontend:2
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      measurement-service:
+        condition: service_healthy
+      auth-service:
+        condition: service_started
+      activity-service:
+        condition: service_started
+      forecast-service:
+        condition: service_healthy
+      alert-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz >/dev/null || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  aquasmart-pgdata:
+  aquasmart-live-cache:
+  mq-data:
+  jenkins-data:

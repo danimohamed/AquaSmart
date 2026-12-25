@@ -3,6 +3,7 @@ import { StrictMode, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 
+import { Login } from "./Login";
 import { App } from "./App";
 import { ThemeProvider } from "./theme/ThemeProvider";
 import "./styles/index.css";
@@ -31,7 +32,7 @@ createRoot(container).render(
     <ThemeProvider>
       <Root>
         <BrowserRouter>
-          <App />
+          <Login><App /></Login>
         </BrowserRouter>
       </Root>
     </ThemeProvider>

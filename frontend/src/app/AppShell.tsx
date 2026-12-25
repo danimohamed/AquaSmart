@@ -1,3 +1,4 @@
+import { session, signOut } from "../session";
 import { useEffect, useState } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 
@@ -77,6 +78,10 @@ export function AppShell() {
               <a href="/health" aria-label="System health" className="hidden items-center gap-1.5 rounded-full border border-[var(--border)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] sm:inline-flex">
                 <span aria-hidden="true">◉</span> System health
               </a>
+              <a href="/activity" className="text-xs font-semibold">Activity</a>
+              <button className="cursor-pointer rounded-lg border border-[var(--border)] px-3 py-2 text-xs" onClick={signOut}>
+                Sign out <span className="hidden sm:inline">· {session()?.username}</span>
+              </button>
               <ThemeToggle />
             </div>
           </header>

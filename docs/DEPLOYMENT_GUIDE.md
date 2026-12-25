@@ -1,5 +1,7 @@
 # AquaSmart — Deployment Guide
 
+> **Scope: original application.** This document describes the baseline before JWT and event delivery. Use the [current deployment and API notes](COMPOSE.md) and [project README](../README.md) for current commands, roles, ports and new services.
+
 Two supported ways to run the complete application:
 
 * **A. Docker Compose** (one command, all six containers) — the reference
@@ -216,7 +218,7 @@ no working credentials.
 # Spring services (H2 in-memory, no Docker needed) — 74 tests
 cd backend && mvn -B test
 
-# ai-inference (numpy/torch equivalence included) — 88 tests
+# ai-inference (numpy/torch equivalence included) — 76 tests
 cd ai-inference && python -m pytest tests -q
 
 # frontend — 64 tests + type check

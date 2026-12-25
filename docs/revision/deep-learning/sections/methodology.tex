@@ -1,0 +1,286 @@
+\section{Matériel et méthodes}
+\label{sec:methodologie}
+
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.84\textwidth]{figures/fig_methodology_fr.pdf}
+  \caption{Schéma de la méthodologie expérimentale commune aux trois jeux de données.
+  Seuls les paramètres propres au jeu (fréquence, variables, cible) varient.}
+  \label{fig:methodologie}
+\end{figure*}
+
+Le schéma de la \cref{fig:methodologie} résume la chaîne de traitement, identique pour les
+trois jeux (nettoyage et imputation causale, découpage chronologique, fenêtres causales,
+recherche d'hyperparamètres sur la validation, évaluation unique sur le test).
+
+\subsection{Jeux de données}
+\label{sec:jeux-donnees}
+
+Trois séries hétérogènes sont utilisées et ne sont \emph{jamais} fusionnées, car leur
+signification physique diffère (\cref{tab:datasets}).
+
+\begin{table*}[!tbp]
+  \centering
+  \caption{Description des trois jeux de données.}
+  \label{tab:datasets}
+  \tablebody
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}L{2.3cm}YYY@{}}
+    \toprule
+    \textbf{Jeu} & \textbf{Jena Climate} & \textbf{USGS 01646500} & \textbf{KIT / Siemens} \\
+    \midrule
+    Nature & substitution météorologique & observation hydrologique & \textbf{consommation réelle} \\
+    Cible & $T$ ($^\circ$C) & débit (ft$^3$\,s$^{-1}$) & consommation (m$^3$\,h$^{-1}$) \\
+    Variables ($F$) & 7 & 3 & 4 \\
+    Résolution utilisée & horaire & journalière & horaire \\
+    Période & 2009-01 à 2017-01 & 2010-01 à 2019-12 & 2016-01 à 2021-04 \\
+    Observ.\ retenues & 70\,129 & 3\,652 & 46\,026 \\
+    Source & MPI-BGC Jena & USGS NWIS & Zenodo (DOI 10.5281/zenodo.11045013) \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\paragraph{Jena Climate (substitution météorologique).} Ce jeu~\parencite{mpibgc_jena},
+largement utilisé comme exemple de prévision météorologique~\parencite{keras_time_series},
+contient 420\,551 observations à dix minutes de janvier 2009 à janvier 2017~; sept variables
+sont conservées et agrégées horairement (70\,129 observations). Ce n'est \emph{pas} une
+mesure de consommation~: il sert de substitut pour étudier une série environnementale
+continue et fortement autocorrélée.
+
+\paragraph{USGS NWIS, station 01646500 (observation hydrologique).} Les données proviennent du
+\emph{National Water Information System} de l'U.S. Geological Survey pour la station
+\og Potomac River near Wash, DC Little Falls Pump Sta \fg~\parencite{usgs01646500}, sur
+2010--2019 (3\,652~valeurs journalières). Trois variables sont utilisées~: débit
+(ft$^3$\,s$^{-1}$), température de l'eau et conductance spécifique. Le débit est très
+asymétrique et les crues dominent la queue supérieure de la distribution.
+
+\paragraph{Hourly Water Demand of a Mixed District (consommation réelle).} Publié sur Zenodo
+par~\parencite{weyrauch2024dataset}, ce jeu contient la demande horaire en eau (m$^3$) mesurée
+à une station de pompage alimentant des consommateurs résidentiels, commerciaux et
+industriels en Allemagne, de janvier 2016 à mars 2021, avec la température, la pluie et
+l'ensoleillement comme variables exogènes. Après résolution des doublons liés au changement
+d'heure, 46\,026~horodatages uniques subsistent~; les sommes de contrôle MD5 ont été
+vérifiées contre l'API Zenodo.
+
+\subsection{Prétraitement}
+\label{sec:pretraitement}
+
+\paragraph{Intégrité temporelle.} Les horodatages sont triés et les doublons exacts
+supprimés~: 327~horodatages dupliqués sont éliminés du fichier Jena. Pour le jeu KIT, les
+passages à l'heure d'été et d'hiver produisent des journées de 23 et 25~heures~; les
+instants dupliqués sont moyennés, ce qui donne $46\,032-6=46\,026$ heures, les six heures
+manquantes correspondant aux instants locaux \texttt{02:00} inexistants.
+
+\paragraph{Imputation causale.} Une valeur ne dépend jamais d'une observation future. Les
+trous courts (au plus deux pas) sont complétés par propagation vers l'avant puis par
+interpolation linéaire~; une seule cible du test KIT (0,015~\% des points) est ainsi
+complétée, avec un impact inférieur à 0,035~m$^3$\,h$^{-1}$ sur les métriques. Une
+interruption de 502~heures (juin 2017), entièrement située dans l'entraînement, est
+reconstruite par un profil moyen appris sur la seule année 2016.
+
+\paragraph{Normalisation.} Chaque variable est centrée-réduite,
+$z=(x-\mu)/\sigma$, $\mu$ et $\sigma$ étant calculés \emph{exclusivement} sur
+l'entraînement~; le même transformateur est appliqué à la validation et au test, puis les
+prédictions sont dé-normalisées avant le calcul des métriques.
+
+\subsection{Formulation et découpage}
+\label{sec:formulation}
+
+Soit $y_t$ la cible au temps $t$ et $\mathbf{x}_t\in\mathbb{R}^{F}$ le vecteur des variables
+observées. La série est découpée en trois partitions contiguës selon les proportions
+70\,/\,15\,/\,15~\%, déterminées une seule fois par jeu (\cref{fig:split},
+\cref{tab:split}). Le problème est une prévision à un pas~:
+\begin{equation}
+  f_\theta:\mathbb{R}^{L\times F}\longrightarrow\mathbb{R},
+  \quad
+  \hat{y}_{t+1}=f_\theta\!\left(\mathbf{x}_{t-L+1},\dots,\mathbf{x}_{t}\right),
+  \label{eq:prevision}
+\end{equation}
+où $L$ est la longueur de fenêtre. Les fenêtres sont construites \emph{à l'intérieur} de
+chaque partition~: pour $m$~points, on obtient $m-L$ fenêtres dont l'instant cible est
+strictement postérieur à l'historique d'entrée (\cref{fig:fenetres}). Trois longueurs sont
+étudiées, $L\in\{24,48,72\}$~; la recherche d'hyperparamètres est conduite à $L=48$ et les
+configurations validées sont réutilisées pour $L=24$ et $L=72$.
+
+\begin{figure*}[!tbp]
+  \centering
+  \definecolor{learn}{HTML}{204D76}
+  \definecolor{valid}{HTML}{B76C0B}
+  \definecolor{test}{HTML}{9C403A}
+  \setlength{\fboxsep}{0pt}
+  \newcommand{\partie}[3]{\colorbox{#1}{\parbox[c][8mm][c]{#2\linewidth}{\centering\color{white}\fontsize{9.2}{10}\selectfont #3}}}
+  \newcommand{\serie}[4]{\makebox[.175\linewidth][r]{\itshape #1\hspace{10pt}}%
+    \partie{learn}{.56}{#2}\hspace{1pt}\partie{valid}{.12}{#3}\hspace{1pt}\partie{test}{.12}{#4}\par}
+  \begin{minipage}{.96\linewidth}
+  \parindent=0pt
+  \fontsize{9}{10}\selectfont
+  \makebox[.175\linewidth][r]{}%
+  \makebox[.56\linewidth]{\textbf{Entraînement} (70\,\%)}\hspace{1pt}%
+  \makebox[.12\linewidth]{\textbf{Validation}}\hspace{1pt}%
+  \makebox[.12\linewidth]{\textbf{Test}}\par
+  \makebox[.175\linewidth]{}\makebox[.56\linewidth]{\itshape observations par partition}%
+  \hspace{1pt}\makebox[.12\linewidth]{15\,\%}\hspace{1pt}\makebox[.12\linewidth]{15\,\%}\par\vspace{4pt}
+  \serie{Jena (h)}{49\,090}{10\,519}{10\,520}\vspace{5pt}
+  \serie{USGS (j)}{2\,556}{547}{549}\vspace{5pt}
+  \serie{KIT (h)}{32\,218}{6\,903}{6\,905}
+  \vspace{3pt}
+  \makebox[.175\linewidth]{}\makebox[.80\linewidth]{Début de la série\hspace{6pt}\rightarrowfill\hspace{6pt}Fin de la série}
+  \end{minipage}
+  \caption{Découpage chronologique des observations avant la construction des fenêtres. Les quatre modèles utilisent les mêmes partitions. Pour $L=48$, chaque partition fournit 48~fenêtres de moins qu'elle ne contient d'observations (tableau~\ref{tab:split}).}
+  \label{fig:split}
+\end{figure*}
+
+\begin{table*}[!tbp]
+  \centering
+  \caption{Bornes temporelles et nombre de fenêtres d'apprentissage par partition ($L=48$).}
+  \label{tab:split}
+  \tablebody
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
+    \toprule
+    \textbf{Jeu} & \textbf{Entraînement} & \textbf{Validation} & \textbf{Test} &
+    \textbf{Fenêtres (entr./val./test)} \\
+    \midrule
+    Jena & 2009-01-01 à 2014-08-08 & 2014-08-08 à 2015-10-20 & 2015-10-20 à 2017-01-01 &
+      49\,042 / 10\,471 / 10\,472 \\
+    USGS & 2010-01-01 à 2016-12-30 & 2016-12-31 à 2018-06-30 & 2018-07-01 à 2019-12-31 &
+      2\,508 / 499 / 501 \\
+    KIT & 2016-01-01 à 2019-09-04 & 2019-09-04 à 2020-06-18 & 2020-06-18 à 2021-04-01 &
+      32\,170 / 6\,855 / 6\,857 \\
+    \bottomrule
+  \end{tabular*}
+\end{table*}
+
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/fig_windows_fr.pdf}
+  \caption{Construction des fenêtres glissantes causales. Chaque fenêtre contient $L$~pas
+  strictement passés et prédit la valeur du pas suivant~; la cible ne fait jamais partie de
+  son propre historique d'entrée.}
+  \label{fig:fenetres}
+\end{figure*}
+
+\subsection{Modèles comparés}
+\label{sec:modeles}
+
+\paragraph{Persistance.} La référence minimale~\parencite{hyndman2008forecast} est
+$\hat{y}_{t+1}=y_{t}$, c'est-à-dire la dernière valeur observée~: zéro paramètre, zéro
+coût d'entraînement.
+
+\paragraph{Forêt aléatoire.} La prédiction est la moyenne de $B$~arbres,
+$\hat{f}(\mathbf{z})=\frac{1}{B}\sum_{b=1}^{B}T_b(\mathbf{z})$. La fenêtre est encodée en
+variables tabulaires~: valeurs brutes aplaties ($L\times F$ colonnes), décalages de la cible et
+statistiques de fenêtre (moyenne, écart-type, minimum, maximum, pente, dernière valeur),
+toutes calculées à partir des seuls pas passés.
+
+\paragraph{LSTM.} La cellule met à jour un état caché $\mathbf{h}_t$ et un état de
+cellule $\mathbf{c}_t$~:
+\begin{align}
+  \mathbf{i}_t &= \sigma\!\left(\mathbf{W}_i\mathbf{x}_t+\mathbf{U}_i\mathbf{h}_{t-1}+\mathbf{b}_i\right),\notag\\
+  \mathbf{f}_t &= \sigma\!\left(\mathbf{W}_f\mathbf{x}_t+\mathbf{U}_f\mathbf{h}_{t-1}+\mathbf{b}_f\right), \label{eq:lstm-gates}\\
+  \mathbf{c}_t &= \mathbf{f}_t\odot\mathbf{c}_{t-1}+\mathbf{i}_t\odot\tilde{\mathbf{c}}_t,\notag\\
+  \mathbf{h}_t &= \mathbf{o}_t\odot\tanh(\mathbf{c}_t), \label{eq:lstm-state}
+\end{align}
+avec $\sigma$ la fonction logistique et $\odot$ le produit de Hadamard. L'implémentation
+comporte une couche récurrente ($h=64$), un dropout $p=0{,}2$ sur le dernier état caché puis
+une couche linéaire~; elle totalise $4(hF+h^2+h)+h+1$ paramètres, soit 17\,985 pour le KIT.
+
+\paragraph{TCN.} Les convolutions causales dilatées s'écrivent
+\begin{equation}
+  F(s)=\left(\mathbf{x}*_d f\right)(s)=\sum_{j=0}^{k-1} f_{j}\cdot x_{s-d\,j},
+  \label{eq:tcn}
+\end{equation}
+de sorte que la sortie en $s$ ne dépend que des instants $\le s$. Le réseau enchaîne des
+blocs résiduels de deux couches convolutives causales (normalisation des poids, ReLU, dropout
+$p=0{,}2$), avec une connexion résiduelle, et des dilations croissantes $d_l=2^{\,l-1}$. Le
+champ récepteur vaut
+\begin{equation}
+  \mathrm{RF}=1+2(k-1)\sum_{l=1}^{L_{b}} d_l .
+  \label{eq:champ-recepteur}
+\end{equation}
+Pour la configuration retenue sur le KIT ($k=5$, dilations $\{1,2,4,8\}$), $\mathrm{RF}=121$~pas,
+largement supérieur à $L=48$~; le modèle compte 146\,049 paramètres. Pour l'USGS
+($k=3$, dilations $\{1,2,4\}$), $\mathrm{RF}=29$.
+
+\paragraph{Équité entre familles.} Les quatre modèles reçoivent les mêmes fenêtres, la
+même cible et le même découpage~; seul l'encodage d'entrée diffère, la forêt aléatoire
+exigeant une représentation tabulaire. Cette asymétrie est intrinsèque aux familles et
+assumée comme le mode standard de comparaison entre approches classiques et profondes.
+
+\subsection{Optimisation et métriques}
+\label{sec:optimisation}
+
+Une recherche par grille bornée est menée pour chaque modèle et chaque jeu, en n'utilisant
+\emph{que} la validation (\cref{tab:grille}). L'entraînement des réseaux utilise
+l'optimiseur Adam~\parencite{kingma2015adam}, un lot de 128, une réduction du taux
+d'apprentissage sur plateau ($\times0{,}5$, patience 3), une norme de gradient bornée (1,0) et
+un arrêt anticipé sur la perte de validation (patience 5, 30~époques pour la recherche,
+60~pour l'entraînement final), avec une graine fixée à 42. Le nombre d'époques réellement
+exécutées avant l'arrêt anticipé est enregistré dans les fichiers de résultats
+(\texttt{epochs\_run}) et reporté au \cref{tab:epoques}.
+
+\begin{table*}[!tbp]
+  \centering
+  \caption{Espace de recherche des hyperparamètres (grille bornée, sélection sur la
+  validation) et configuration retenue sur le KIT à $L=48$.}
+  \label{tab:grille}
+  \tablebody
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabularx}{\textwidth}{@{}lYY@{}}
+    \toprule
+    \textbf{Modèle} & \textbf{Espace exploré} & \textbf{Configuration retenue (KIT)} \\
+    \midrule
+    Persistance & --- & --- \\
+    Forêt aléatoire & $B\in\{100,200\}$~; profondeur $\{10,20\}$~; feuille $\{1,4\}$ &
+      $B=200$, profondeur 20, feuille 4 \\
+    LSTM & $h\in\{32,64\}$~; taux $\{10^{-3},5\times10^{-4}\}$~; 1~couche &
+      $h=64$, taux $10^{-3}$ \\
+    TCN & canaux $\{32,64\}$~; $k\in\{3,5\}$~; dilations $\{1,2,4\}$ ou $\{1,2,4,8\}$ &
+      64~canaux, $k=5$, $\{1,2,4,8\}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table*}
+
+\begin{table}[!tbp]
+  \centering
+  \caption{Nombre d'époques avant l'arrêt de l'entraînement final pour trois longueurs de fenêtre. Le budget maximal est de 30~époques pour la recherche et de 60 pour l'entraînement final.}
+  \label{tab:epoques}
+  \tablebody
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llccc@{}}
+    \toprule
+    Jeu & Modèle & $L=24$ & $L=48$ & $L=72$ \\
+    \midrule
+    \multirow{2}{*}{Jena} & LSTM & 21 & 58 & 25 \\
+                          & TCN  & 34 & 39 & 44 \\
+    \midrule
+    \multirow{2}{*}{USGS} & LSTM & 46 & 53 & 47 \\
+                          & TCN  & 30 & 34 & 29 \\
+    \midrule
+    \multirow{2}{*}{KIT}  & LSTM & 30 & 28 & 32 \\
+                          & TCN  & 19 & 28 & 21 \\
+    \bottomrule
+  \end{tabular*}
+\end{table}
+
+Les erreurs sont calculées dans l'unité physique de la cible après dé-normalisation. Pour
+$N$~instants de test, avec $y_i$ la valeur réelle et $\hat{y}_i$ la prédiction, nous
+rapportons~:
+\begin{equation}
+  \begin{aligned}
+  \mathrm{MAE}&=\frac{1}{N}\sum_{i=1}^{N}\left|y_i-\hat{y}_i\right|,
+  \\[2pt]
+  \mathrm{RMSE}&=\sqrt{\frac{1}{N}\sum_{i=1}^{N}\left(y_i-\hat{y}_i\right)^2},
+  \\[2pt]
+  R^2&=1-\frac{\sum_{i=1}^{N}\left(y_i-\hat{y}_i\right)^2}{\sum_{i=1}^{N}\left(y_i-\bar{y}\right)^2},
+  \end{aligned}
+  \label{eq:metriques}
+\end{equation}
+ainsi que la réduction relative du RMSE par rapport à la persistance du même jeu,
+\begin{equation}
+  \Delta_{\mathrm{RMSE}}(\%)=100\left(1-\frac{\mathrm{RMSE}_{\text{modèle}}}
+  {\mathrm{RMSE}_{\text{persistance}}}\right),
+  \label{eq:gain}
+\end{equation}
+qui mesure l'apport réel du modèle appris. Les temps d'entraînement (s) et d'inférence
+(ms par prédiction) sont mesurés sur la même machine.

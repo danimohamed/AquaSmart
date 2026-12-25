@@ -1,0 +1,121 @@
+% =============================================================================
+\section{Contrats REST}
+\code{POST /api/auth/login} renvoie le JWT et son expiration. Avec ce jeton, \code{GET /api/activity} retourne les 50 derniers événements reçus, du plus récent au plus ancien.
+
+
+Les r\'eponses sont en JSON. Les erreurs suivent un format unique
+(\code{timestamp}, \code{status}, \code{code}, \code{message}, \code{path}),
+produit par un gestionnaire d'exceptions centralis\'e dans chaque service.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{15mm}p{52mm}p{50mm}@{}}
+\toprule
+\textbf{M\'ethode} & \textbf{Chemin} & \textbf{R\^ole} \\
+\midrule
+\multicolumn{3}{@{}l}{\itshape measurement-service} \\
+POST & \code{/api/data/import} & Import CSV multipart \\
+POST & \code{/api/data/import/json} & Import JSON \\
+GET & \code{/api/datasets} & Datasets et leur nature physique \\
+GET & \code{/api/series} & S\'eries (filtres, pagination) \\
+GET & \code{/api/series/\{id\}} & M\'etadonn\'ees, unit\'e, signification \\
+GET & \code{/api/series/\{id\}/observations} & Observations pagin\'ees \\
+GET & \code{/api/series/\{id\}/window} & Derniers $L$ pas, ordre chronologique \\
+GET & \code{/api/series/\{id\}/statistics} & Min, max, moyenne, \'ecart-type \\
+GET & \code{/api/series/\{id\}/range} & Bornes temporelles \\
+GET & \code{/api/observations/\{id\}} & Une observation \\
+\midrule
+\multicolumn{3}{@{}l}{\itshape forecast-service} \\
+POST & \code{/api/predictions} & Demande de pr\'evision \\
+GET & \code{/api/predictions} & Historique filtrable \\
+GET & \code{/api/predictions/\{id\}} & D\'etail et m\'etadonn\'ees mod\`ele \\
+GET & \code{/api/predictions/\{id\}/comparison} & Pr\'edit vs observ\'e \\
+GET & \code{/api/series/\{id\}/predictions} & Pr\'evisions d'une s\'erie \\
+GET & \code{/api/models} & Registre des mod\`eles \\
+POST & \code{/api/models/sync} & Resynchronisation du registre \\
+\midrule
+\multicolumn{3}{@{}l}{\itshape alert-service} \\
+POST & \code{/api/alerts/rules} & Cr\'eation d'une r\`egle de seuil \\
+GET & \code{/api/alerts/rules} & R\`egles configur\'ees \\
+PUT & \code{/api/alerts/rules/\{id\}} & Modification \\
+GET & \code{/api/alerts} & Historique des alertes \\
+GET & \code{/api/alerts/\{id\}} & D\'etail \\
+PATCH & \code{/api/alerts/\{id\}/acknowledge} & Acquittement \\
+POST & \code{/api/evaluations} & \'Evaluation de seuils \\
+\midrule
+\multicolumn{3}{@{}l}{\itshape ai-inference} \\
+GET & \code{/health} & \'Etat du service et des artefacts \\
+GET & \code{/models} & Mod\`eles chargeables \\
+GET & \code{/models/\{name\}} & Fiche compl\`ete du mod\`ele \\
+POST & \code{/predict} & Inf\'erence sur une fen\^etre \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Chaque service publie sa sp\'ecification OpenAPI (\code{/v3/api-docs}) et une
+interface Swagger UI, ce qui rend les contrats v\'erifiables sans lire le code.
+
+\section{Registre de mod\`eles et artefacts}
+
+Un mod\`ele est d\'ecrit par une fiche immuable qui \'enum\`ere : nom,
+dataset source, architecture, longueur de s\'equence, horizon, \emph{ordre exact
+des features}, variable et unit\'e cibles, param\`etres de normalisation,
+configuration d'entra\^inement, chemin de l'artefact, version, m\'etriques
+d'\'evaluation et date d'entra\^inement.
+
+\subsection{Exemple v\'erifi\'e}
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{36mm}p{66mm}@{}}
+\toprule
+\textbf{Champ} & \textbf{Valeur} \\
+\midrule
+Identifiant & \code{tcn-instructor-seq48-v1} \\
+Dataset / cible & KIT \textbullet{} \code{Consumption} (m$^3$/h) \\
+Features (ordre) & \code{Consumption}, \code{Temperature}, \code{Rain}, \code{Sun} \\
+S\'equence / horizon & 48 pas \textbullet{} 1 pas \\
+Architecture & TCN, canaux $[64,64,64,64]$, noyau 5, dilatations $[1,2,4,8]$, dropout 0{,}2 \\
+Normalisation & moyenne $2250{,}76$, \'ecart-type $1014{,}52$ (feature cible) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{S\'eparation recherche / application}
+
+Les artefacts font autorit\'e dans \textbf{AquaSmart\_DL}. L'application en
+maintient une \textbf{copie d'ex\'ecution} autonome, synchronis\'ee par
+\code{sync\_artifacts.py} et scell\'ee par un manifeste de 21 empreintes
+SHA-256. Un test automatis\'e v\'erifie que la copie d'ex\'ecution sert une
+inf\'erence \textbf{sans acc\`es au projet de recherche} ; un autre d\'etecte
+toute divergence entre les deux copies.
+
+\subsection{Mod\`eles non d\'eployables}
+
+Persistence et Random Forest restent des \textbf{comparaisons de recherche} :
+ils ne sont pas expos\'es par l'API d'inf\'erence et le registre ne les
+annonce pas comme d\'eployables. Cette distinction est explicite dans
+\code{docs/MODEL\_INTEGRATION.md}.
+
+\section{Limites et travaux futurs}
+\label{sec:limites}
+
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{Horizon mono-pas uniquement.} Pas de pr\'evision multi-horizon,
+        pas de r\'ecursion : le mod\`ele pr\'edit le pas suivant.
+  \item \textbf{Une seule s\'erie multivari\'ee pour le MVP.} Les trois datasets
+        existent et sont distingu\'es, mais le parcours de d\'emonstration en
+        privil\'egie un.
+  \item \textbf{Aucune r\'eentra\^inement.} Le service ne r\'eentra\^ine rien ;
+        mettre \`a jour un mod\`ele exige un cycle de recherche complet puis une
+        resynchronisation des artefacts.
+  \item \textbf{Accès local.} Auth émet un JWT. Les appels techniques restent compatibles avec HTTP Basic. En production, il faudrait gérer TLS, rotation des clés et révocation.
+  \item \textbf{Notification simul\'ee.} Les notifications sont persist\'ees et
+        expos\'ees par l'API ; aucun canal externe (courriel, SMS) n'est branch\'e.
+  \item \textbf{Pas de haute disponibilit\'e.} Une instance par service, une
+        seule base : suffisant pour un MVP acad\'emique, insuffisant en production.
+  \item \textbf{Livraison.} Un journal transactionnel de sortie permettrait de rejouer les événements manqués après une panne du courtier.
+\end{itemize}
+
+\section{Conclusion}
+La séparation entre recherche et exploitation préserve le protocole expérimental. La partie applicative combine six services, un registre Eureka et un courtier RabbitMQ. L'identifiant de prévision permet de relier le calcul, son traitement par le moteur de règles et sa réception dans le journal d'activité.

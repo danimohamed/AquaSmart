@@ -1,0 +1,40 @@
+% =============================================================================
+\section{Diagrammes d'\'etat}
+
+\subsection{Cycle de vie d'une pr\'evision}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=16mm and 20mm]
+  \node[state] (p) {PENDING};
+  \node[state,right=of p,fill=okgreen!12,draw=okgreen] (c) {COMPLETED};
+  \node[state,below=of c,fill=danger!10,draw=danger] (f) {FAILED};
+
+  \fill (p.west) circle (1.4pt);
+  \draw[flow] (p) -- node[lbl,above]{\scriptsize IA OK} (c);
+  \draw[flow] (p.south) |- node[lbl,pos=0.25,below]{\scriptsize timeout / 5xx} (f.west);
+\end{tikzpicture}
+\caption{Une pr\'ediction est enregistr\'ee avant l'appel \`a l'IA : un \'echec d'inf\'erence laisse donc une trace auditable en \'etat \code{FAILED}, jamais un trou silencieux.}
+\label{fig:etat-prediction}
+\end{figure}
+
+\subsection{Cycle de vie d'une alerte}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=18mm and 30mm]
+  \node[state] (a) {ACTIVE};
+  \node[state,right=of a,fill=sand!14,draw=sand] (k) {ACKNOWLEDGED};
+  \node[state,right=of k,fill=okgreen!12,draw=okgreen] (r) {RESOLVED};
+
+  \draw[flow] (a) -- node[lbl,above]{\scriptsize acquittement} (k);
+  \draw[flow] (k) -- node[lbl,above]{\scriptsize normalisation} (r);
+  \draw[flow] (a.south) |- node[lbl,pos=0.25,below]{\scriptsize automatique} (r.south);
+\end{tikzpicture}
+\caption{\code{ACTIVE} : d\'etection en cours. \code{ACKNOWLEDGED} : un op\'erateur a pris connaissance de l'alerte. \code{RESOLVED} : condition redevenue normale ou cl\^oture manuelle.}
+\label{fig:etat-alerte}
+\end{figure}
+
+Une alerte acquitt\'ee mais dont la condition persiste ne repasse jamais
+\code{ACTIVE} pour le m\^eme \'ev\^enement : la cl\'e de d\'eduplication est
+satur\'ee jusqu'\`a la fin de la fen\^etre, ce qui \'evite les rappels en boucle.

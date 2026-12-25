@@ -1,0 +1,27 @@
+\section{Déploiement}
+\subsection{Démarrage reproductible}
+Depuis la racine, la commande \code{python scripts/compose.py --ci} prépare les artefacts Java et React, génère les paramètres locaux manquants dans \code{infrastructure/.env} et démarre Docker Compose. Le poste de construction nécessite Java 21, Maven, Node.js, Python et Docker. Les conteneurs exécutent les JAR, Nginx sert le dossier compilé et le moteur Python charge les poids sur CPU.
+
+\begin{center}
+\small
+\begin{tabular}{@{}p{39mm}p{22mm}p{78mm}@{}}
+\toprule Composant & Port local & Fonction \\
+\midrule
+Nginx & 8080 & Connexion et routage des cinq API. \\
+Eureka Server & 8761 & Registre des cinq applications Spring clientes. \\
+RabbitMQ & 15672 & Console de gestion des deux files durables. \\
+Jenkins & 8090 & Profil optionnel \code{ci}, contrôles de disponibilité. \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Réseau et défaillances}
+Les ports publiés écoutent sur \code{127.0.0.1}. Les adresses HTTP internes utilisent les noms DNS de Compose. Eureka reçoit les enregistrements et les renouvellements des instances. Les requêtes ne transitent pas par le registre.
+
+Une indisponibilité du consommateur Activity peut retarder l'affichage d'un événement sans bloquer la consultation de la prévision. En cas d'exception immédiate à la publication, Forecast essaie l'évaluation directe par HTTP. Le contrôle périodique des alertes complète ce mécanisme. Une panne entre écriture SQL et publication peut toutefois laisser un trou dans le journal.
+
+\subsection{Intégration continue}
+Le contrôleur local Jenkins fournit un exercice reproductible, \code{AquaSmart-Smoke}. Il interroge les points de santé et vérifie le registre. Le \code{Jenkinsfile} décrit séparément les étapes de compilation Maven, les tests React et Python et la construction des images sur un agent Linux équipé. Le contrôleur local ne reçoit pas le socket Docker de l'hôte.
+
+\subsection{Critères de recette}
+Se connecter comme opérateur, importer la série KIT, exécuter TCN sur 48 pas puis rechercher le même UUID dans les prévisions et le journal Activity. Confirmer séparément le déclenchement d'une règle. Un événement reçu ne prouve pas qu'une alerte a été envoyée.

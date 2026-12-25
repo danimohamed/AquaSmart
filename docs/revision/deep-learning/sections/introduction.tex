@@ -1,0 +1,50 @@
+\section{Introduction}
+\label{sec:introduction}
+
+La disponibilité de la ressource en eau constitue un enjeu opérationnel majeur pour les
+gestionnaires de réseaux de distribution. La demande dépend simultanément de facteurs
+socio-économiques (habitudes des usagers, activité industrielle) et de facteurs
+environnementaux (température, pluviométrie, ensoleillement), qui se combinent pour produire
+des séries horaires fortement saisonnières et périodiques. Prévoir cette demande à un
+horizon court permet d'ajuster le fonctionnement des pompes, de limiter le stockage superflu et
+de détecter des comportements anormaux~\parencite{weyrauch2024recycle}. Parallèlement, la
+ressource elle-même --- débit des cours d'eau, niveau des nappes --- doit être anticipée pour
+arbitrer les prélèvements.
+
+Une difficulté méthodologique apparaît immédiatement~: les opérateurs ne disposent
+presque jamais d'un jeu de données homogène. Les capteurs météorologiques, les stations
+hydrométriques et les compteurs de distribution produisent des séries dont la résolution,
+la sémantique physique et la qualité diffèrent profondément. Une comparaison
+crédible doit donc répondre à deux questions~: une même famille d'algorithmes se comporte-t-elle
+de la même façon sur des séries aussi différentes, et quel est le coût réel d'un
+modèle profond par rapport à une approche tabulaire ou à une référence triviale~?
+
+L'étude présentée ici, issue du projet \emph{AquaSmart}, apporte une réponse
+expérimentale à ces questions. Elle s'appuie sur un protocole uniforme et sur trois jeux de
+données de nature physique distincte, et elle distingue explicitement ce qui est mesuré, ce
+qui est estimé et ce qui reste prospectif. Les contributions sont les suivantes.
+
+\begin{itemize}
+  \item \textbf{Protocole commun anti-fuite.} Les trois séries subissent le même traitement~:
+  dédoublonnage temporel, imputation causale, découpage chronologique strict, normalisation
+  ajustée sur le seul jeu d'entraînement, fenêtres glissantes causales et sélection
+  d'hyperparamètres restreinte à la validation (\cref{sec:methodologie}).
+  \item \textbf{Comparaison contrôlée de quatre familles.} La persistance~\parencite{hyndman2008forecast}
+  sert de référence sans paramètre~; la forêt aléatoire~\parencite{breiman2001random},
+  le LSTM~\parencite{hochreiter1997long} et le TCN~\parencite{bai2018empirical} sont entraînés
+  sur les \emph{mêmes} fenêtres, les mêmes cibles et le même découpage.
+  \item \textbf{Résultats vérifiés.} Les 36~valeurs rapportées (4~modèles $\times$
+  3~jeux $\times$ \{MAE, RMSE, $R^2$\}) sont recalculées à partir des fichiers de
+  prédictions par une implémentation indépendante, avec un écart maximal de
+  $7{,}66\times10^{-4}$.
+  \item \textbf{Étude de la longueur de fenêtre} $L\in\{24,48,72\}$ et des coûts
+  d'entraînement et d'inférence associés.
+  \item \textbf{Architecture logicielle} en microservices, pour exploiter les modèles entraînés et distinguer
+  les alertes sur mesures des alertes sur prévisions (\cref{sec:architecture}).
+\end{itemize}
+
+L'article est organisé comme suit. La \cref{sec:travaux-connexes} situe le travail dans la
+littérature. La \cref{sec:methodologie} décrit les données, le prétraitement, la
+formulation et les modèles. La \cref{sec:resultats} rapporte les résultats,
+la \cref{sec:discussion} les discute et énonce les limites, la \cref{sec:architecture}
+présente l'architecture logicielle et la \cref{sec:conclusion} conclut.

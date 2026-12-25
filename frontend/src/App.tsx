@@ -1,3 +1,4 @@
+import { ActivityPage } from "./pages/ActivityPage";
 import { Suspense, lazy } from "react";
 import { Route, Routes } from "react-router-dom";
 
@@ -25,6 +26,7 @@ export function App() {
     <Suspense fallback={<RouteFallback />}>
       <Routes>
         <Route element={<AppShell />}>
+          <Route path="activity" element={<ActivityPage />} />
           <Route index element={<DashboardPage />} />
           <Route path="series" element={<SeriesPage />} />
           <Route path="series/:id" element={<SeriesDetailPage />} />

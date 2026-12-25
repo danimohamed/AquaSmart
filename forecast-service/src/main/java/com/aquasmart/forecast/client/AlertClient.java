@@ -20,6 +20,11 @@ public class AlertClient {
 
     private static final Logger log = LoggerFactory.getLogger(AlertClient.class);
 
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    private org.springframework.amqp.rabbit.core.RabbitTemplate broker;
+    @Value("${aquasmart.events.enabled:false}")
+    private boolean publish;
+
     private final RestClient restClient;
     private final boolean enabled;
 
@@ -44,6 +49,14 @@ public class AlertClient {
     public boolean evaluate(java.util.UUID predictionId) {
         if (!enabled) {
             return false;
+        }
+        if (publish && broker != null) {
+            try {
+                broker.convertAndSend("aquasmart.forecasts", "", predictionId.toString());
+                return true;
+            } catch (RuntimeException failure) {
+                log.warn("Forecast event {} failed, using direct alert evaluation", predictionId, failure);
+            }
         }
         try {
             restClient.post()

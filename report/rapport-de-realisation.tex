@@ -106,7 +106,7 @@
 
   \setlength{\fboxsep}{0pt}%
   \setlength{\fboxrule}{0.5pt}%
-  \fbox{\includegraphics[width=0.80\linewidth]{screenshots/dashboard.png}}
+  \fbox{\includegraphics[width=0.80\linewidth]{../docs/screenshots/dashboard.png}}
 
   \vfill
 
@@ -140,7 +140,7 @@
 Ce rapport d\'ecrit la r\'ealisation d'\reporttitle{}, une application \`a
 microservices qui exploite les mod\`eles de pr\'evision \emph{LSTM} et
 \emph{TCN} entra\^in\'es dans le projet de recherche \code{AquaSmart\_DL}. Il
-pr\'esente l'architecture, les choix techniques, l'impl\'ementation des quatre
+pr\'esente l'architecture, les choix techniques, l'impl\'ementation des six
 services et le d\'eploiement, puis dresse le bilan des r\'esultats mesur\'es lors
 d'une ex\'ecution r\'eelle de bout en bout.
 
@@ -217,8 +217,9 @@ mod\`eles d\'ej\`a entra\^in\'es derri\`ere des services web ind\'ependants :
 Le projet est un \emph{MVP de d\'emonstration}, pas un produit pr\^et pour la
 production. Cet arbitrage, assum\'e d\`es la conception, se traduit par des
 limites explicites : horizon fix\'e \`a \textbf{un pas} (le multi-pas exigerait
-une r\'ecursion et un protocole de validation distinct), authentification
-HTTP~Basic en clair, et une instance PostgreSQL unique partag\'ee par sch\'ema.
+une récursion et un protocole de validation distinct), authentification locale
+par JWT sur le réseau de démonstration et instance PostgreSQL partagée par schéma.
+
 Ces limites sont rappel\'ees au chapitre~\ref{chap:bilan}.
 
 \section{Organisation du rapport}
@@ -317,61 +318,22 @@ Vpact, sh, p).
 
 \section{Vue d'ensemble}
 
-Le syst\`eme est compos\'e de \textbf{six conteneurs} : PostgreSQL, un service
-d'inf\'erence Python, trois services Java et un tableau de bord servi par nginx.
-La figure~\ref{fig:archi} en illustre la topologie.
+Docker Compose lance dix conteneurs pour l'application et son infrastructure.
+Le profil \code{ci} ajoute Jenkins. Les cinq API Java s'enregistrent dans
+Eureka. Nginx sert le tableau de bord React et achemine les requêtes grâce au
+DNS de Compose.
 
 \begin{figure}[H]
   \centering
-  \begin{tikzpicture}[
-      font=\small,
-      node distance=10mm and 8mm,
-      svc/.style={rectangle, rounded corners=2pt, draw=brand, fill=brand!6,
-                  line width=0.8pt, minimum width=3.0cm, minimum height=1.05cm, align=center},
-      py/.style ={rectangle, rounded corners=2pt, draw=orange!85!black, fill=orange!10,
-                  line width=0.8pt, minimum width=3.0cm, minimum height=1.05cm, align=center},
-      db/.style ={cylinder, shape border rotate=90, aspect=0.22, draw=blue!55!black,
-                  fill=blue!7, line width=0.8pt, minimum width=2.8cm, minimum height=1.8cm, align=center},
-      web/.style={rectangle, rounded corners=2pt, draw=black!65, fill=black!4,
-                  line width=0.8pt, minimum width=3.4cm, minimum height=1.0cm, align=center},
-      arr/.style={-{Latex[length=2.2mm]}, line width=0.6pt, draw=black!60},
-    ]
-
-    % --- rangee 1 : navigateur + passerelle ---
-    \node[web] (browser) {Navigateur (exploitant)};
-    \node[web, below=8mm of browser] (front) {\textbf{frontend}\\ React 19 + nginx};
-
-    % --- rangee 2 : les trois services Spring Boot ---
-    \node[svc, below=11mm of front, xshift=-4.9cm] (meas)  {\textbf{measurement-service}\\ Spring Boot \textperiodcentered{} :8081};
-    \node[svc, below=11mm of front]                 (fc)    {\textbf{forecast-service}\\ Spring Boot \textperiodcentered{} :8082};
-    \node[svc, below=11mm of front, xshift=4.9cm]   (alert) {\textbf{alert-service}\\ Spring Boot \textperiodcentered{} :8083};
-
-    % --- rangee 3 : inference et base ---
-    \node[py, below=22mm of meas] (ai) {\textbf{ai-inference}\\ FastAPI + numpy \textperiodcentered{} :8000};
-    \node[db, below=7mm of fc]    (db) {PostgreSQL 16\\ \footnotesize measurement\\forecast \textperiodcentered{} alert};
-
-    \draw[arr] (browser) -- node[right]{HTTPS} (front);
-    \draw[arr] (front.south) -- node[left,font=\scriptsize]{/measurement/api} (meas.north);
-    \draw[arr] (front.south) -- node[right,font=\scriptsize]{/forecast/api} (fc.north);
-    \draw[arr] (front.south) -- node[right,font=\scriptsize]{/alert/api} (alert.north);
-
-    \draw[arr] (meas.east) -- node[above,font=\scriptsize]{REST} (fc.west);
-    \draw[arr] (fc.east) -- node[above,font=\scriptsize]{alertes} (alert.west);
-    \draw[arr] (fc.south west) -- node[left,font=\scriptsize]{POST /predict} (ai.north east);
-
-    \draw[arr, blue!55!black] (meas.south) -- (db.north -| meas.south);
-    \draw[arr, blue!55!black] (fc.south)  -- (db.north);
-    \draw[arr, blue!55!black] (alert.south) -- (db.north -| alert.south);
-
-    \begin{scope}[on background layer]
-      \node[draw=black!25, dashed, rounded corners, fit=(meas)(fc)(alert)(ai)(db),
-            inner sep=4.5mm,
-            label={[font=\footnotesize]below left:{\textcolor{black!55}{Docker Compose}}}] {};
-    \end{scope}
-  \end{tikzpicture}
-  \caption{Architecture logique de \reporttitle{}.}
+  \includegraphics[width=\linewidth]{../docs/assets/architecture.png}
+  \caption{Architecture logique d'AquaSmart. Les flèches orange suivent
+  l'identifiant envoyé par RabbitMQ aux deux consommateurs.}
   \label{fig:archi}
 \end{figure}
+
+Forecast enregistre chaque prévision avant de publier son identifiant.
+Alert vérifie les seuils et Activity consigne la réception. Deux files
+durables séparent les traitements.
 
 \section{D\'ecoupage en services}
 
@@ -384,6 +346,8 @@ La figure~\ref{fig:archi} en illustre la topologie.
     \toprule
     \textbf{Service} & \textbf{Technologie} & \textbf{Responsabilit\'e} \\
     \midrule
+    \code{auth-service} & Spring Security & Vérifie le compte et émet un JWT valable une heure. \\
+    \code{activity-service} & Spring Boot, JDBC & Conserve une entrée par prévision et retourne les 50 derniers événements. \\
     \code{measurement-service} & Java 21 / Spring Boot 3.5 & Import et validation des s\'eries, catalogue, fen\^etres et statistiques (sch\'ema \code{measurement}) \\
     \code{forecast-service} & Java 21 / Spring Boot 3.5 & Miroir du registre de mod\`eles, validation de fen\^etre, appel d'inf\'erence, archivage et comparaison (sch\'ema \code{forecast}) \\
     \code{alert-service} & Java 21 / Spring Boot 3.5 & R\`egles de seuil, \'evaluation, d\'eduplication, cycle de vie, notifications (sch\'ema \code{alert}) \\
@@ -411,10 +375,9 @@ requ\^ete SQL ne franchit une fronti\`ere entre sch\'emas. Un passage \`a une
 instance d\'edi\'ee ne changerait que l'URL \code{SPRING\_DATASOURCE\_URL}.
 
 \paragraph{Fronti\`ere de routeur.}
-Le navigateur ne conna\^it qu'une origine (nginx). La passerelle n'expose que les
-pr\'efixes \code{/measurement/api}, \code{/forecast/api} et \code{/alert/api}
-ainsi que les sondes Actuator. Le service d'inf\'erence n'est jamais expos\'e
-directement : son \'etat de sant\'e est relay\'e par \code{forecast-service}.
+Le navigateur utilise une seule origine Nginx. La passerelle transmet
+les requêtes aux API Auth, Measurement, Forecast, Alert et Activity.
+Forecast appelle le moteur d'inférence sur le réseau privé.
 
 \paragraph{REST plut\^ot qu'un broker.}
 Le flux pr\'evision $\rightarrow$ alerte est un appel REST explicite, compl\'et\'e
@@ -434,23 +397,28 @@ AquaSmart/
 |c-- measurement-service/    # Spring Boot - import, series, observations
 |c-- forecast-service/       # Spring Boot - registre, prevision, comparaison
 |c-- alert-service/          # Spring Boot - regles, evaluation, notifications
+|c-- auth-service/           # comptes locaux et JWT
+|c-- activity-service/       # journal des previsions
+|c-- discovery-service/      # registre Eureka
+|c-- infrastructure/         # Docker Compose et Jenkins
 |c-- ai-inference/           # FastAPI + artefacts .npz + series de reference
 |c-- frontend/               # React 19 + TypeScript + Vite + nginx
 |c-- docs/                   # architecture, API, schema, deploiement, demo
 |c-- report/                 # ce rapport (source LaTeX + PDF)
-|c-- docker-compose.yml      # pile complete (PostgreSQL, 3 services, IA, UI)
-`-- .env.example            # environnement (copier vers .env)
+|c-- docker-compose.yml      # inclut infrastructure/docker-compose.yml
+`-- scripts/                 # configuration et demarrage
+
 \end{lstlisting}
 
 Le module \code{aquasmart-common} factorise le gestionnaire d'exceptions global,
-la validation des erreurs API et la configuration HTTP client communes aux trois
+la validation des erreurs API et la configuration HTTP client communes aux
 services Java.
 
 \section{Base de donn\'ees}
 
 \subsection{Mod\`ele de donn\'ees}
 
-Trois sch\'emas, dix tables au total (tableau~\ref{tab:tables}).
+Quatre schémas séparent les données (tableau~\ref{tab:tables}).
 
 \begin{table}[H]
   \centering
@@ -467,6 +435,7 @@ Trois sch\'emas, dix tables au total (tableau~\ref{tab:tables}).
       provenance, latence et horizon archiv\'es par pr\'evision \\
     \code{alert} & \code{alert\_rules}, \code{alerts}, \code{notifications} &
       cl\'e de d\'eduplication prot\'eg\'ee par une contrainte UNIQUE \\
+    \code{activity} & \code{forecast\_events} & identifiant de prévision unique et date de réception \\
     \bottomrule
   \end{tabularx}
 \end{table}
@@ -625,11 +594,10 @@ trace l'op\'erateur.
 
 Toutes les erreurs suivent un format uniforme \code{\{code, message, details\}},
 avec des codes stables (\code{FREQUENCY\_MISMATCH}, \code{UNSUPPORTED\_HORIZON},
-\code{MODEL\_NOT\_DEPLOYABLE}\ldots). La s\'ecurit\'e repose sur deux comptes
-HTTP~Basic : \emph{viewer} (lecture) et \emph{operator} (\'ecriture), d\'efinis
-par variables d'environnement. Aucun secret n'est pr\'esent dans le d\'ep\^ot : le
-fichier \code{.env} est ignor\'e par Git et seul \code{.env.example} est
-versionn\'e.
+\code{MODEL\_NOT\_DEPLOYABLE}\ldots). Spring Security vérifie le JWT
+fourni après la connexion. Le profil \emph{viewer} consulte les données.
+Le profil \emph{operator} peut aussi importer, prévoir et gérer les alertes.
+Le fichier \code{infrastructure/.env} reste local.
 
 \paragraph{Validations d'entr\'ee.} Les DTO sont annot\'es (\code{@NotBlank},
 \code{@Positive}\ldots) et les corps d'import sont born\'es \`a 25~Mo. Le service
@@ -644,7 +612,7 @@ de \code{NaN} avant toute passe avant.
 Le tableau de bord est une application monopage React~19 \'ecrite en TypeScript
 et construite avec Vite~8. Elle utilise TanStack~Query pour la couche de donn\'ees
 (cache, r\'eessais, \'etats de chargement) et Recharts pour les graphiques. Il
-comporte dix pages regroup\'ees en quatre sections :
+propose une connexion et les écrans suivants.
 
 \begin{itemize}
   \item \textbf{Vue d'ensemble} : indicateurs cl\'es, tendance d'une s\'erie,
@@ -654,6 +622,7 @@ comporte dix pages regroup\'ees en quatre sections :
   \item \textbf{Forecast} : atelier de pr\'evision, historique, comparaison
         r\'eel/pr\'evu ;
   \item \textbf{Alertes} : historique, cr\'eation de r\`egles, accus\'e de
+  \item \textbf{Activité} : journal des prévisions reçues via RabbitMQ.
         r\'eception.
 \end{itemize}
 
@@ -668,7 +637,7 @@ affiche une donn\'ee invent\'ee est un outil dangereux pour un exploitant.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.78\linewidth]{screenshots/dashboard.png}
+  \includegraphics[width=0.78\linewidth]{../docs/screenshots/dashboard.png}
   \caption{Vue d'ensemble : indicateurs, tendance, latence et derni\`eres alertes.}
   \label{fig:dash}
 \end{figure}
@@ -684,7 +653,7 @@ d'eau}).
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.62\linewidth]{screenshots/series-detail.png}
+  \includegraphics[width=0.62\linewidth]{../docs/screenshots/series-detail.png}
   \caption{D\'etail d'une s\'erie : 46\,026 observations horaires, statistiques et table.}
   \label{fig:series}
 \end{figure}
@@ -698,7 +667,7 @@ multivari\'e} exact consomm\'e par le mod\`ele.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.62\linewidth]{screenshots/forecast-done.png}
+  \includegraphics[width=0.62\linewidth]{../docs/screenshots/forecast-done.png}
   \caption{R\'esultat d'une pr\'evision TCN (fen\^etre 48) sur la consommation KIT.}
   \label{fig:forecast}
 \end{figure}
@@ -713,7 +682,7 @@ L'horizon est affich\'e comme \emph{fix\'e \`a un pas} avec sa justification.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.62\linewidth]{screenshots/comparison.png}
+  \includegraphics[width=0.62\linewidth]{../docs/screenshots/comparison.png}
   \caption{Comparaison d'une pr\'evision (backtest) avec la mesure r\'eelle.}
   \label{fig:comparison}
 \end{figure}
@@ -727,7 +696,7 @@ pr\'evision} et ne se confondent pas avec la MAE du jeu de test de la recherche.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.62\linewidth]{screenshots/alerts.png}
+  \includegraphics[width=0.62\linewidth]{../docs/screenshots/alerts.png}
   \caption{R\`egles de seuil, alertes actives et accus\'e de r\'eception.}
   \label{fig:alerts}
 \end{figure}
@@ -741,7 +710,7 @@ notification.
 
 \begin{figure}[H]
   \centering
-  \includegraphics[width=0.62\linewidth]{screenshots/models.png}
+  \includegraphics[width=0.62\linewidth]{../docs/screenshots/models.png}
   \caption{Registre des mod\`eles : 18 versions LSTM/TCN et leurs m\'etriques de test.}
   \label{fig:models}
 \end{figure}
@@ -758,13 +727,13 @@ d\'eployables.
   \centering
   \begin{minipage}{0.49\linewidth}
     \centering
-    \includegraphics[width=\linewidth]{screenshots/import.png}
+    \includegraphics[width=\linewidth]{../docs/screenshots/import.png}
     \caption{Import avec validation stricte.}
     \label{fig:import}
   \end{minipage}\hfill
   \begin{minipage}{0.49\linewidth}
     \centering
-    \includegraphics[width=\linewidth]{screenshots/health-fixed.png}
+    \includegraphics[width=\linewidth]{../docs/screenshots/health-fixed.png}
     \caption{Page de sant\'e des d\'ependances.}
     \label{fig:health}
   \end{minipage}
@@ -782,22 +751,16 @@ son \'etat et ses d\'etails r\'eels.
 
 \section{Docker Compose}
 
-L'ensemble du syst\`eme se lance depuis la racine du projet avec une seule
-commande. Le fichier \code{.env} (ignor\'e par Git) fournit les secrets ;
-\code{.env.example} sert de mod\`ele.
-
+Le script de lancement complète les variables locales manquantes dans
+\code{infrastructure/.env}. Maven et npm construisent les applications
+avant le lancement des conteneurs.
 \begin{lstlisting}[language=bash]
-cp .env.example .env                       # puis editer les mots de passe
-docker compose --env-file .env up -d --build
-# tableau de bord http://localhost:8080
-# Swagger :8081 :8082 :8083 - FastAPI docs :8000
+python scripts/compose.py --ci
+# React :8080 et :5173, Eureka :8761
+# RabbitMQ :15672 et Jenkins :8090
 \end{lstlisting}
-
-Chaque service est construit par une image multi-\'etage
-(\code{maven:3.9-eclipse-temurin-21} pour les services Java,
-\code{python:3.12-slim} pour l'inf\'erence, \code{node} + \code{nginx} pour le
-frontal). Des \emph{health checks} ordonnent les d\'emarrages : PostgreSQL doit
-\^etre pr\^et avant les services Java, et le frontal avant d'\^etre expos\'e.
+Les contrôles de disponibilité vérifient le registre, le moteur d'inférence,
+les cinq API et le serveur web.
 
 \section{Int\'egration continue et tests}
 
@@ -992,12 +955,10 @@ git clone https://github.com/danimohamed/AquaSmart.git
 
 \begin{lstlisting}[language=bash]
 # 1. Construire et lancer toute la pile
-cp .env.example .env
-docker compose --env-file .env up -d --build
+python scripts/compose.py --ci
 
 # 2. Tester les services Java (H2, sans Docker)
-cd backend
-mvn -B -pl ../measurement-service,../forecast-service,../alert-service -am test
+mvn -B -f backend/pom.xml test
 
 # 3. Tester le service d'inference (integre + equivalence)
 cd ai-inference
@@ -1006,7 +967,7 @@ python -m scripts.sync_artifacts verify
 python -m scripts.verify_equivalence
 
 # 4. Tester et construire le frontal
-cd frontend
+cd ../frontend
 npm ci && npm test && npm run build
 \end{lstlisting}
 

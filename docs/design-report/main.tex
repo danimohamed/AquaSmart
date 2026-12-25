@@ -1,0 +1,211 @@
+% =============================================================================
+%  AquaSmart - Rapport de conception, diagrammes et architecture
+%  Build:  pdflatex main.tex   (twice: table of contents + lastpage)
+%  Keep assets/emsi-logo.png and ../assets/architecture.png alongside the sources.
+% =============================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,top=2.1cm,bottom=2.1cm,left=1.9cm,right=1.9cm,headheight=13pt]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+
+% ------------------------------------------------------------------ colours
+\definecolor{accent}{HTML}{0E7490}
+\definecolor{accent2}{HTML}{0F766E}
+\definecolor{sand}{HTML}{B45309}
+\definecolor{slate}{HTML}{334155}
+\definecolor{muted}{HTML}{64748B}
+\definecolor{panel}{HTML}{F1F5F9}
+\definecolor{line}{HTML}{CBD5E1}
+\definecolor{danger}{HTML}{B91C1C}
+\definecolor{okgreen}{HTML}{15803D}
+
+% ------------------------------------------------------------------ tikz styles
+\tikzset{
+  box/.style={draw=line,fill=white,rounded corners=2pt,align=center,
+              font=\footnotesize,inner sep=4pt,minimum height=8mm},
+  svc/.style={box,fill=accent!8,draw=accent,line width=0.6pt},
+  actor/.style={box,fill=slate!8,draw=slate,minimum width=22mm},
+  note/.style={box,fill=panel,draw=muted,font=\scriptsize,dashed},
+  flow/.style={-{Stealth[length=2.2mm]},draw=slate,line width=0.5pt},
+  ret/.style={-{Stealth[length=2.2mm]},draw=slate,line width=0.5pt,dashed},
+  zone/.style={draw=muted,dashed,rounded corners=4pt,inner sep=7pt},
+  lbl/.style={font=\scriptsize,fill=white,inner sep=1.5pt},
+  ent/.style={box,align=left,text width=40mm,inner sep=3pt,fill=white,draw=slate},
+  entx/.style={box,align=center,font=\scriptsize,inner sep=2pt,fill=white,draw=slate,
+               line width=0.6pt},
+  state/.style={box,fill=accent!8,draw=accent,line width=0.6pt,
+                minimum width=26mm,minimum height=9mm,font=\footnotesize\bfseries}
+}
+\tikzset{background/.style={}}%
+
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries\color{slate}}{\thesubsection}{0.5em}{}
+\captionsetup{font=small,labelfont={bf,color=accent},margin=6pt}
+\setlist[itemize]{leftmargin=1.2em,itemsep=1pt,topsep=2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\color{muted}AQUASMART --- Rapport de conception}
+\fancyhead[R]{\footnotesize\color{muted}\thepage/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newcommand{\code}[1]{\texttt{\footnotesize #1}}
+
+\begin{document}
+
+% ------------------------------------------------------------------ title page
+\begin{titlepage}
+\thispagestyle{empty}
+\begin{tikzpicture}[remember picture,overlay]
+  % --- bandeau supérieur
+  \fill[accent] (current page.north west) rectangle ([yshift=-34mm]current page.north east);
+  \fill[accent2] ([yshift=-34mm]current page.north west) rectangle ([yshift=-36.5mm]current page.north east);
+  \fill[sand]    ([yshift=-36.5mm]current page.north west) rectangle ([yshift=-37.5mm]current page.north east);
+  \node[anchor=north west,inner sep=0]
+    at ([xshift=16mm,yshift=-6mm]current page.north west)
+    {\begin{tikzpicture}
+       \node[fill=white,rounded corners=1.5pt,inner sep=2.6mm,line width=0]
+         {\includegraphics[width=72mm]{assets/emsi-logo.png}};
+     \end{tikzpicture}};
+  \node[anchor=north east,text=white,align=right]
+    at ([xshift=-20mm,yshift=-13mm]current page.north east)
+    {\footnotesize\bfseries ANN\'EE UNIVERSITAIRE};
+  \node[anchor=north east,text=white,align=right]
+    at ([xshift=-20mm,yshift=-20mm]current page.north east)
+    {\scriptsize 2025 --- 2026};
+
+  % --- filet inférieur
+  \fill[accent] (current page.south west) rectangle ([yshift=5mm]current page.south east);
+\end{tikzpicture}
+
+\vspace*{34mm}
+\begin{center}
+  {\footnotesize\color{muted}\textsc{Rapport de conception}}\\[10mm]
+  {\fontsize{46}{50}\selectfont\bfseries\color{accent} AquaSmart}\\[6mm]
+  {\color{accent}\rule{42mm}{1.6pt}}\\[7mm]
+  {\Large\bfseries\color{slate} Diagrammes et architecture}\\[2.5mm]
+  {\large\color{slate} Plateforme de pr\'evision des ressources en eau}\\[9mm]
+  {\normalsize\color{muted}
+   Microservices Java 21 / Spring Boot 3.5 \textbullet{} Inf\'erence FastAPI\\[1.5mm]
+   Tableau de bord React 19 \textbullet{} PostgreSQL 16\\[1.5mm]
+   au-dessus d'un projet Deep Learning (LSTM, TCN)}
+\end{center}
+
+\vspace{34mm}
+\vfill
+\begin{center}
+  {\footnotesize\color{muted}\textsc{R\'ealis\'e par}}\\[6mm]
+  \begin{tabular}{@{}c@{}}
+    \rule{0pt}{3mm}{\large\bfseries AHMED BENIDAR}\\[2.5mm]
+    \rule{0pt}{3mm}{\large\bfseries DANI MOHAMED}\\[2.5mm]
+    \rule{0pt}{3mm}{\large\bfseries HAMZA SIMOU}\\
+  \end{tabular}
+\end{center}
+
+\vspace{24mm}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% =============================================================================
+\section{Objet du document}
+
+Ce rapport d\'ecrit la \textbf{conception} de l'application AquaSmart : les choix
+d'architecture, les contrats entre services, le mod\`ele de donn\'ees, le workflow
+de pr\'evision, la cha\^ine d'alertes et le d\'eploiement. Il compl\`ete
+\texttt{docs/ARCHITECTURE.md} par des \textbf{diagrammes synth\'etiques} :
+contexte, composants, s\'equences, \'etats, mod\`ele de donn\'ees et
+d\'eploiement.
+
+Trois principes ont guid\'e la conception :
+
+\begin{enumerate}[label=\textbf{P\arabic*.},leftmargin=2.4em]
+  \item \textbf{Ne rien r\'einventer de la science.} Les mod\`eles, les scalers et
+        les m\'etriques proviennent du projet de recherche ; l'application ne fait
+        que les \emph{servir}. Aucun r\'eentra\^inement, aucune valeur fabriqu\'ee.
+  \item \textbf{Refuser plut\^ot que deviner.} Une fen\^etre incompl\`ete, un
+        mod\`ele incompatible, un horizon non support\'e ou un fichier invalide sont
+        rejet\'es avec un code m\'etier explicite ; jamais d'interpolation
+        silencieuse.
+  \item \textbf{Chaque service poss\`ede ses donn\'ees.} Un sch\'ema PostgreSQL par
+        service persistant, aucun acc\`es SQL inter-services : REST et RabbitMQ.
+\end{enumerate}
+
+% =============================================================================
+\section{Contexte et p\'erim\`etre}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  % --- colonne application
+  \node[actor,minimum width=44mm,minimum height=9mm] (op) at (-16mm,0) {Op\'erateur \textbullet{} navigateur};
+  \node[svc,minimum width=44mm,minimum height=11mm] (dash) at (-16mm,-18mm)
+        {Tableau de bord\\{\tiny React 19 \textbullet{} nginx}};
+  \node[svc,minimum width=44mm,minimum height=11mm] (api) at (-16mm,-36mm)
+        {Services REST\\{\tiny Spring Boot 3.5}};
+  \node[svc,minimum width=44mm,minimum height=11mm] (pg) at (-16mm,-54mm)
+        {PostgreSQL 16\\{\tiny 4 sch\'emas}};
+
+  % --- colonne inférence
+  \node[svc,minimum width=36mm,minimum height=11mm,fill=panel] (ai) at (42mm,-36mm)
+        {ai-inference\\{\tiny FastAPI + numpy}};
+  \node[svc,minimum width=36mm,minimum height=11mm] (art) at (42mm,-54mm)
+        {artefacts\\{\tiny 18 $\times$ \code{.npz}}};
+
+  % --- colonne recherche
+  \node[actor,minimum width=36mm,minimum height=9mm] (sci) at (98mm,0) {Chercheur};
+  \node[svc,minimum width=36mm,minimum height=13mm] (dl) at (98mm,-36mm)
+        {AquaSmart\_DL\\{\tiny entra\^inement}\\[-1pt]{\tiny \'evaluation}};
+
+  \draw[flow] (op) -- node[lbl,right]{HTTP local} (dash);
+  \draw[flow] (dash) -- node[lbl,right]{REST} (api);
+  \draw[flow] (api) -- node[lbl,right]{JDBC} (pg);
+  \draw[flow,accent2] (api.east) -- node[lbl,above]{\code{POST /predict}} (ai.west);
+  \draw[flow] (ai) -- (art);
+  \draw[flow] (sci) -- (dl);
+  \draw[flow,accent2] (dl.west) -- node[lbl,above,pos=0.5]{export} (art.east);
+
+  \begin{scope}[on background layer]
+    \node[zone,fit=(op)(dash)(api)(pg),inner sep=6pt,
+          label={[font=\scriptsize\itshape,color=muted]above:\'Application d\'eploy\'ee}]{};
+    \node[zone,fit=(sci)(dl),inner sep=6pt,
+          label={[font=\scriptsize\itshape,color=muted]above:Recherche}]{};
+  \end{scope}
+\end{tikzpicture}
+\caption{Diagramme de contexte : une fronti\`ere nette entre la recherche, qui produit les artefacts, et l'application, qui les sert.}
+\label{fig:contexte}
+\end{figure}
+
+Le livrable est un \textbf{MVP de d\'emonstration acad\'emique} : tableau de bord
+op\'erationnel, six services applicatifs ind\'ependants, tests automatis\'es et
+documentation explicite des limites (\S\ref{sec:limites}).
+
+\input{sections/03-components}
+\input{sections/04-sequences}
+\input{sections/05-workflow}
+\input{sections/06-donnees}
+\input{sections/07-etats}
+\input{sections/08-deploiement}
+\input{sections/09-contrats}
+
+\end{document}

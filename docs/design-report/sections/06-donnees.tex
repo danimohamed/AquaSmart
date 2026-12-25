@@ -1,0 +1,57 @@
+% =============================================================================
+\section{Mod\`ele de donn\'ees}
+
+\begin{figure}[H]
+\centering
+\resizebox{.98\linewidth}{!}{\begin{tikzpicture}[node distance=5mm and 6mm,font=\scriptsize]
+  % --- schéma measurement
+  \node[entx,minimum width=36mm,minimum height=9mm] (ds) {\textbf{datasets}\\{\tiny id, code, name, description}};
+  \node[entx,below=of ds,minimum width=36mm,minimum height=13mm] (ms) {\textbf{measurement\_series}\\{\tiny id, dataset\_id, name, target\_variable}\\{\tiny unit, frequency, physical\_meaning}};
+  \node[entx,below=of ms,minimum width=36mm,minimum height=11mm] (ob) {\textbf{observations}\\{\tiny id, series\_id, observed\_at}\\{\tiny value numeric(18,6)}};
+
+  % --- schéma forecast
+  \node[entx,right=34mm of ds,minimum width=36mm,minimum height=15mm] (mv) {\textbf{model\_versions}\\{\tiny id, model\_name, dataset\_code}\\{\tiny architecture, sequence\_length}\\{\tiny horizon, features jsonb, metrics jsonb}};
+  \node[entx,below=of mv,minimum width=36mm,minimum height=14mm] (pr) {\textbf{predictions}\\{\tiny id, series\_id, model\_version\_id}\\{\tiny horizon, latency\_ms, status}\\{\tiny requested\_at, created\_at}};
+  \node[entx,below=of pr,minimum width=36mm,minimum height=9mm] (pv) {\textbf{prediction\_values}\\{\tiny id, prediction\_id, step}\\{\tiny predicted\_at, value}};
+
+  % --- schéma alert
+  \node[entx,right=30mm of mv,minimum width=36mm,minimum height=15mm] (ar) {\textbf{alert\_rules}\\{\tiny id, series\_id, metric, source}\\{\tiny direction, warning, critical}\\{\tiny severity, dedup\_window, enabled}};
+  \node[entx,below=of ar,minimum width=36mm,minimum height=13mm] (al) {\textbf{alerts}\\{\tiny id, rule\_id, series\_id}\\{\tiny source, severity, status}\\{\tiny triggered\_value, dedup\_key}};
+  \node[entx,below=of al,minimum width=36mm,minimum height=9mm] (no) {\textbf{notifications}\\{\tiny id, alert\_id, channel}\\{\tiny intended\_for, delivered\_at}};
+
+  % --- relations
+  \draw[line] (ds) -- (ms);
+  \draw[line] (ms) -- (ob);
+  \draw[line] (mv) -- (pr);
+  \draw[line] (pr) -- (pv);
+  \draw[line] (ar) -- (al);
+  \draw[line] (al) -- (no);
+  \draw[ret,dashed] (ms.east) -- node[lbl,above]{\tiny series\_id} (pr.west);
+  \draw[ret,dashed] (ms.south east) -- ++(18mm,0) |- node[lbl,pos=0.75,left]{\tiny series\_id} (ar.south west);
+
+  % --- zones par schéma
+  \node[zone,fit=(ds)(ob),inner sep=6pt,label={[font=\scriptsize\itshape,color=muted]above:\'etat \code{measurement}}]{};
+  \node[zone,fit=(mv)(pv),inner sep=6pt,label={[font=\scriptsize\itshape,color=muted]above:\'etat \code{forecast}}]{};
+  \node[zone,fit=(ar)(no),inner sep=6pt,label={[font=\scriptsize\itshape,color=muted]above:\'etat \code{alert}}]{};
+\end{tikzpicture}}
+\caption{Mod\`ele relationnel des trois sch\'emas métier. Le quatrième schéma, Activity, conserve un UUID unique et une date de réception par événement. Les fl\`eches en pointill\'es sont des r\'ef\'erences logiques par identifiant, \textbf{sans contrainte de cl\'e \'etrang\`ere} : elles traversent la fronti\`ere entre services.}
+\label{fig:er}
+\end{figure}
+
+\subsection{Points de conception}
+
+\begin{itemize}[leftmargin=1.2em]
+  \item \textbf{UUID v4} partout : un identifiant peut circuler entre services et
+        \^etre cit\'e dans une URL sans r\'ev\'eler un volume de donn\'ees.
+  \item \textbf{Index.} Les lectures utilisent la série et la date. La recherche des alertes utilise la clé de déduplication ou le couple série et statut.
+  \item \textbf{Pr\'ecision} \code{numeric(18,6)} : suffisante pour des d\'ebits en
+        m$^3$/h comme pour des temp\'eratures, sans d\'erive binaire.
+  \item \textbf{Contraintes d'unicit\'e} : \code{(series\_id, observed\_at)},
+        \code{(series\_id, metric, source, dedup\_key)},
+        \code{(model\_name, version)}.
+  \item \textbf{Les poids ne sont pas en base.} Seules les m\'etadonn\'ees du
+        mod\`ele et le chemin de l'artefact y figurent ; les fichiers vivent dans
+        le r\'epertoire d'artefacts.
+  \item \textbf{Champs \code{created\_at} / \code{updated\_at}} sur chaque table,
+        aliment\'es par JPA (auditing).
+\end{itemize}

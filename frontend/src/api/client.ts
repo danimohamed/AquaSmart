@@ -1,10 +1,10 @@
 import type { ApiErrorBody } from "./types";
-import { readCredentials } from "../lib/api-config";
+import { session, signOut } from "../session";
 
 /**
  * HTTP client for the three Spring services.
  *
- * - HTTP Basic credentials come from `import.meta.env` (see `readCredentials`);
+ * - the access token belongs to this browser tab;
  * - every request is abortable (`AbortController`) and bounded by a timeout;
  * - every failure becomes an {@link ApiClientError} that understands the shared
  *   `ApiError` body (`{code, message, path, details, violations}`).
@@ -46,7 +46,7 @@ export class ApiClientError extends Error {
   get friendlyMessage(): string {
     if (this.kind === "timeout") return "The service did not answer in time. It may be starting up; retry in a moment.";
     if (this.kind === "network") return "The service is unreachable. Check that it is running and that the gateway proxy is configured.";
-    if (this.status === 401) return "Authentication failed (401). Set VITE_API_USER / VITE_API_PASSWORD to an account with a password.";
+    if (this.status === 401) return "Authentication failed (401). Sign in again.";
     if (this.status === 403) return "This account is not allowed to perform that operation (OPERATOR role required).";
     if (this.status === 404) return this.message || "The requested resource does not exist.";
     if (this.kind === "parse") return "The service returned a response the dashboard could not read.";
@@ -72,22 +72,9 @@ export class ApiClientError extends Error {
   }
 }
 
-let credentialsOverride: { username: string; password: string } | null = null;
-
-/** Tests and tools may inject credentials; the app never calls this. */
-export function setAuthCredentials(credentials: { username: string; password: string } | null): void {
-  credentialsOverride = credentials;
-}
-
 export function authorizationHeader(): string {
-  const credentials = credentialsOverride ?? readCredentials();
-  // btoa handles Latin-1 only; UTF-8 encode first so non-ASCII passwords work.
-  const bytes = new TextEncoder().encode(`${credentials.username}:${credentials.password}`);
-  let binary = "";
-  bytes.forEach((byte) => {
-    binary += String.fromCharCode(byte);
-  });
-  return `Basic ${btoa(binary)}`;
+  const current = session();
+  return current ? "Bearer " + current.token : "";
 }
 
 /**
@@ -184,6 +171,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<T
     }
 
     const text = await response.text();
+    if (response.status === 401 && session()) signOut();
     if (!response.ok) {
       throw parseApiErrorBody(response.status, text, url, response.statusText);
     }

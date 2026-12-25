@@ -1,0 +1,58 @@
+% Première page, titre et métadonnées
+\parindent=0pt
+\newcommand{\rubrique}[1]{{\fontsize{9}{10}\selectfont\textls[260]{#1}\par}\vspace{5pt}\hrule height .45pt\vspace{4pt}}
+\vspace*{-9pt}
+{\fontsize{20.5}{23.6}\selectfont\bfseries\raggedright
+\hyphenpenalty=10000
+AquaSmart : une approche comparative fondée sur\\
+l'apprentissage automatique pour la prévision des ressources\\
+hydriques à partir de séries temporelles hétérogènes\par}
+\vspace{11pt}
+{\fontsize{11.3}{13.6}\selectfont Mohamed Dani, Hamza Simou, Ahmed Benidar\par}
+\vspace{3pt}
+{\itshape\fontsize{7.6}{9}\selectfont Département d'informatique, École Marocaine des Sciences de l'Ingénieur (EMSI), Maroc\par}
+\vspace{9pt}\hrule height .5pt\vspace{12pt}
+\begin{minipage}[t]{.257\textwidth}
+\rubrique{ARTICLE INFO}
+\fontsize{7.7}{9.4}\selectfont
+\textit{Mots-clés}\par
+Prévision à court terme\par
+Consommation d'eau\par
+Séries temporelles\par
+Forêt aléatoire\par
+LSTM et TCN\par
+Reproductibilité\par
+\vspace{6pt}
+\textit{Historique}\par
+Manuscrit du 8 novembre 2026\par
+Version du 14 décembre 2026
+\end{minipage}\hfill
+\begin{minipage}[t]{.685\textwidth}
+\rubrique{RÉSUMÉ}
+\fontsize{8.25}{9.7}\selectfont
+Nous comparons la persistance, la forêt aléatoire, un réseau récurrent à mémoire longue (LSTM) et un réseau convolutionnel temporel (TCN) pour prévoir la valeur suivante de trois séries indépendantes. Seule la série du KIT et de Siemens AG mesure une consommation d'eau. Les deux autres décrivent le débit journalier du Potomac et la température horaire à Jena. Pour chaque série, nous réservons les premiers 70\,\% des observations à l'entraînement, les 15\,\% suivants à la validation et les derniers 15\,\% au test. Chaque fenêtre se termine avant la valeur à prédire. La normalisation repose sur l'entraînement et le choix des hyperparamètres sur la validation. Avec 48~heures d'historique, le TCN obtient sur le KIT une MAE de 174,31~m$^3$\,h$^{-1}$, un RMSE de 238,59~m$^3$\,h$^{-1}$ et un $R^2$ de 0,9519. Le RMSE diminue de 50,56\,\% par rapport à la persistance. Le TCN arrive également en tête à Jena (42,49\,\% de réduction). Sur le Potomac, le LSTM obtient le plus faible RMSE (22,86\,\% de réduction). Le classement dépend donc de la série et du critère retenu. Un recalcul indépendant des 36~mesures à partir des prédictions sauvegardées donne un écart maximal de $7{,}66\times10^{-4}$.
+\end{minipage}
+\par\vspace{9pt}\hrule height .5pt\vspace{19pt}
+{\fontsize{9.5}{11}\selectfont\bfseries Métadonnées du logiciel\par}
+\vspace{10pt}
+\begin{minipage}{\textwidth}
+\captionsetup{hypcap=false}
+\captionof{table}{Code et environnement d'expérimentation d'AquaSmart.}\label{tab:meta}
+\fontsize{7.55}{8.9}\selectfont
+\renewcommand{\arraystretch}{1.06}
+\begin{tabularx}{\linewidth}{@{}l L{.32\linewidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+N\textsuperscript{o} & Élément & Description \\
+\midrule
+C1 & Version de l'application & 1.0.0 \\
+C2 & Dépôt du code applicatif & \href{\repo}{github.com/danimohamed/AquaSmart} \\
+C3 & Gestion des versions & Git \\
+C4 & Environnement d'entraînement & Python 3.12.3, PyTorch 2.15.0 (CPU), scikit-learn 1.9.1 \\
+C5 & Environnement d'inférence & FastAPI, NumPy, poids au format NPZ \\
+C6 & Services et interface & Java 21, Spring Boot, PostgreSQL, React et TypeScript \\
+C7 & Données de consommation & KIT et Siemens AG, \href{https://doi.org/10.5281/zenodo.11045013}{doi.org/10.5281/zenodo.11045013} \\
+C8 & Documentation & \href{https://github.com/danimohamed/AquaSmart/blob/main/docs/MODEL_INTEGRATION.md}{Intégration des modèles et des données de référence} \\
+\bottomrule
+\end{tabularx}
+\end{minipage}
+\par\vspace{17pt}

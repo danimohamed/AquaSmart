@@ -35,3 +35,16 @@ infrastructure/e2e-artifacts/
 *.log
 .DS_Store
 Thumbs.db
+
+# Browser captures, local tool state and intermediate LaTeX files
+.playwright-mcp/
+frontend/.impeccable/
+*.aux
+*.blg
+*.bbl
+*.spl
+*.toc
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz

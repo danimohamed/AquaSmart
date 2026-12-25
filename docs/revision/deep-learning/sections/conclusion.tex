@@ -1,0 +1,48 @@
+\section{Conclusion et perspectives}
+\label{sec:conclusion}
+
+Cet article a comparé quatre familles de prévisionneurs --- persistance, forêt aléatoire,
+LSTM et TCN --- sur trois séries temporelles hétérogènes~: la météorologie de Jena
+(substitution), le débit journalier du Potomac mesuré par l'USGS et la consommation horaire
+réelle d'un district mixte publiée par le KIT et Siemens AG. Le protocole commun ---
+nettoyage causal, découpage chronologique, normalisation ajustée sur l'entraînement seul,
+fenêtres glissantes causales et sélection d'hyperparamètres sur la validation --- garantit une
+comparaison équitable et sans fuite temporelle, et toutes les valeurs ont été vérifiées
+indépendamment à partir des prédictions sauvegardées (écart maximal
+$7{,}66\times10^{-4}$).
+
+Sur la ressource réelle, le TCN obtient une MAE de 174,31~m$^3$\,h$^{-1}$, un RMSE de
+238,59~m$^3$\,h$^{-1}$ et un $R^2$ de 0,9519, soit une réduction relative du RMSE de 50,56~\%
+par rapport à la persistance~; il devance la forêt aléatoire et le LSTM, au prix d'un
+coût d'entraînement plus élevé. Sur Jena, le TCN réduit le RMSE de 42,49~\%~; sur le
+débit du Potomac, c'est le LSTM qui l'emporte (22,86~\%). La prédictibilité dépend donc
+fortement du régime de la série~: régulière et périodique pour la consommation,
+gouvernée par des événements rares pour le débit. Enfin, $L=48$ constitue un bon compromis
+pour les séries horaires, tandis que la forêt aléatoire est très peu sensible à la
+longueur de fenêtre.
+
+Plusieurs axes prolongeront ce travail~:
+\begin{enumerate}
+  \item \textbf{Prévision multi-pas et probabiliste.} Généraliser la formulation à un
+  horizon $H>1$ (6, 12 ou 24~heures) et produire des intervalles de prédiction (régression
+  quantile, ensembles de modèles), indispensables à une planification robuste.
+  \item \textbf{Validation glissante multi-périodes.} Réaliser une validation
+  \emph{walk-forward} sur plusieurs années et plusieurs bassins versants, afin de renforcer la
+  robustesse statistique des classements, en particulier sur l'USGS.
+  \item \textbf{Variables exogènes et architectures récentes.} Intégrer les calendriers
+  (jours fériés, vacances) et des variables météorologiques plus fines, puis comparer aux
+  architectures récentes~\parencite{oreshkin2020nbeats} sur un encodage identique, et optimiser
+  les hyperparamètres séparément pour chaque longueur de fenêtre.
+  \item \textbf{Industrialisation et supervision.} Tester les services de prévision et
+  d'alerte en charge, valider le déploiement en production, puis mettre en place la surveillance de la
+  distribution des résidus, la détection de dérive et un réentraînement piloté par la
+  qualité observée.
+\end{enumerate}
+
+En définitive, AquaSmart montre qu'une comparaison reproductible de modèles hétérogènes
+sur des séries hétérogènes permet d'établir des recommandations opérationnelles
+raisonnées, sans surestimation des capacités des modèles profonds~: le TCN apporte un gain
+substantiel pour la consommation d'eau, mais les limites déclarées --- découpage unique,
+échantillons modestes, conditions CPU, absence d'intervalle de prédiction --- invitent à
+présenter ces résultats comme un point de départ solide pour des études plus larges,
+idéalement validées sur des données de terrain.

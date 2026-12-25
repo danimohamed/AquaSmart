@@ -20,20 +20,35 @@ AquaSmart estimates how much water a district will need in the next hour. An ope
 
 ## Software architecture
 
-[![AquaSmart architecture showing React, the three Spring Boot services, PostgreSQL schemas and the FastAPI inference service](docs/assets/architecture.png)](docs/assets/architecture.png)
+[![Docker Compose deployment of AquaSmart showing React and Nginx, five Spring Boot APIs, FastAPI, PostgreSQL, RabbitMQ, Eureka and Jenkins](docs/assets/architecture.png)](docs/assets/architecture.png)
 
-[Editable draw.io file](docs/assets/AquaSmart.drawio) · [Project report in French](report/rapport-de-realisation.pdf)
+[Full-size diagram](docs/assets/architecture.png) · [Editable draw.io source](docs/assets/AquaSmart.drawio) · [Forecast sequence](docs/assets/parcours-prevision.png)
 
-The diagram shows the local setup. Vite forwards requests from React to three Spring Boot services. Each service manages its own PostgreSQL schema through Flyway.
+Read the diagram from left to right. Blue arrows trace requests and the login response. Grey arrows connect services to their data. Orange arrows follow the forecast ID through RabbitMQ. Dashed purple arrows show Eureka registration and the availability checks that Jenkins runs.
 
-| Service | Local port | Responsibility |
+The Compose deployment runs **six application services**. Nginx serves React and routes five Spring Boot APIs on the private network. FastAPI performs inference. Four Java services manage PostgreSQL schemas through Flyway. Auth uses two local accounts. Eureka lists the five Spring applications. HTTP clients resolve service names through Compose DNS.
+
+| Service | Internal port | Responsibility |
 | --- | ---: | --- |
+| [Auth](auth-service/) | 8084 | Sign in and issue one-hour JWTs. |
+| [Activity](activity-service/) | 8085 | Store forecast events once per ID and return the latest 50. |
 | [Measurement](measurement-service/) | 8081 | Validate CSV and JSON imports, store observations and return time windows. |
 | [Forecast](forecast-service/) | 8082 | Match each series to a model, request a prediction and save the result. |
 | [Alert](alert-service/) | 8083 | Evaluate thresholds, record warnings and track acknowledgements. |
-| [Inference](ai-inference/) | 8010 | Load the selected weights and scaler, run the model and return one timestamped value. |
+| [Inference](ai-inference/) | 8000 | Load the selected weights and scaler, run the model and return one timestamped value. |
 
-For a forecast from **Series history**, the forecast service reads the latest window from the measurement service and sends it to FastAPI through `POST /predict`. Once it saves the prediction, it asks the alert service to evaluate any matching rules. The alert service also checks measured values independently.
+For a forecast from **Series history**, the forecast service reads the latest window from the measurement service and sends it to FastAPI through `POST /predict`. Once it saves the prediction, it publishes the UUID to the `aquasmart.forecasts` fanout exchange. Two durable queues deliver copies to Alert and Activity. If publishing throws immediately, Forecast requests alert evaluation via REST. SQL commit and publication are separate operations, so the activity log can miss events. The alert service also checks measured values independently.
+
+<details>
+<summary>Follow a forecast from the React dashboard to Alert and Activity</summary>
+
+[![Request sequence for a 48-hour TCN window, a one-hour forecast and delivery to both RabbitMQ consumers](docs/assets/parcours-prevision.png)](docs/assets/parcours-prevision.png)
+
+</details>
+
+### Reports and articles
+
+The French [design report](output/pdf/AquaSmart-Conception.pdf) and [implementation report](output/pdf/AquaSmart-Realisation.pdf) describe the services and deployment. The [SoftwareX manuscript](output/pdf/AquaSmart-SoftwareX.pdf) covers the application, and the [deep learning paper](output/pdf/AquaSmart-Deep-Learning.pdf) covers the experiments. The [complete archive](output/pdf/AquaSmart-Documents.zip) includes the editable diagram and both LaTeX projects.
 
 ## Features
 
@@ -51,49 +66,53 @@ For a forecast from **Series history**, the forecast service reads the latest wi
 | REST APIs | Java 21, Spring Boot 3.5.7, Spring Security, Spring Data JPA, Maven |
 | Inference | Python, FastAPI, Uvicorn, NumPy, pandas, PyArrow |
 | Storage | PostgreSQL, Flyway, Parquet snapshots and NumPy model files |
+| Authentication | Spring Security, JWT |
+| Messaging and discovery | RabbitMQ, Spring Cloud Netflix Eureka, Docker Compose DNS |
+| Deployment and automation | Docker Compose, Nginx, Jenkins |
 | Tests | JUnit, pytest, Vitest |
 
 ## Getting started
 
-### Run locally on Windows
+### Start the local Docker stack
 
-The local launcher uses **JDK 21**, **Maven 3.9**, **Python 3.12 or 3.13**, **Node.js 22.12+** and **PostgreSQL**. The demo was tested with PostgreSQL 18. Put its `bin` directory on `PATH` so that `initdb`, `pg_ctl`, `psql` and `createdb` are available.
-
-Run these commands in PowerShell from the project root. The [launcher](scripts/run_local.py) uses the pre-trained weights included in this project.
+Install Docker Desktop with Compose v2, Java 21, Maven 3.9, Python 3.12+ and Node.js 22.12+ with npm. Run from the project root.
 
 ```powershell
-python -m venv ai-inference/.venv
-$python = ".\ai-inference\.venv\Scripts\python.exe"
-& $python -m pip install -r ai-inference/requirements-docker.txt httpx==0.28.1
-mvn -f backend/pom.xml package
-npm.cmd --prefix frontend ci
-& $python scripts/run_local.py --kit
+python scripts/compose.py --ci
 ```
 
-Open [AquaSmart](http://127.0.0.1:5173/) when the launcher prints the address. The first run imports **46,026 hourly records** from the bundled KIT snapshot. On later runs, the launcher reuses the database and skips the import if that dataset is already present.
+The same dashboard also listens at [127.0.0.1:5173](http://127.0.0.1:5173) for previous local bookmarks. Stop an older Vite session before starting Compose.
 
-The launcher starts a dedicated PostgreSQL cluster on port `55433`. Data and logs stay in `%LOCALAPPDATA%\AquaSmart\demo`. Press **Ctrl+C** in the launcher's terminal to stop the stack, or use `--stop` from a second terminal.
+The launcher generates missing settings in `infrastructure/.env`, builds Java JARs and React assets on the host, packages them into runtime images and starts the containers. Omit `--ci` to leave out Jenkins. Plain Compose needs the built artifacts and configuration first.
 
-```powershell
-# Stop the local stack
-.\ai-inference\.venv\Scripts\python.exe scripts/run_local.py --stop
+| Local page | Use |
+|---|---|
+| [Dashboard](http://127.0.0.1:8080) | Sign in as `operator` with `AQUASMART_API_ADMIN_PASSWORD` or `viewer` with `AQUASMART_API_PASSWORD` from the local configuration file. |
+| [Eureka](http://127.0.0.1:8761) | Check registration of five Spring applications. |
+| [RabbitMQ](http://127.0.0.1:15672) | Use account `aqua` and `RABBIT_PASSWORD`. Inspect `aquasmart.alerts` and `aquasmart.activity`. |
+| [Jenkins](http://127.0.0.1:8090/job/AquaSmart-Smoke/) | Use account `aqua` and `JENKINS_LOCAL_PASSWORD`. Run **Build Now** after startup if any service was still initializing. |
 
-# Start it again
-.\ai-inference\.venv\Scripts\python.exe scripts/run_local.py --kit
-```
-
-The local dashboard uses a temporary operator account. Keep this development server on loopback because the browser receives the demo credentials.
+React sends credentials to `POST /auth/api/auth/login`. Subsequent calls use a one-hour bearer JWT in tab session storage. Sign out clears the local session. Basic authentication remains supported by the services for compatibility. Keep this configuration on loopback. A shared deployment needs TLS, key management and identity lifecycle controls.
 
 ### Run your first forecast
 
-1. Open **Series** and select **Consumption** under *Hourly Water Demand of a Mixed District*.
+The integration test imports KIT if missing, adds a demonstration threshold when needed and records a historical prediction. Use a demo database. Allow several minutes for the first import.
+
+```powershell
+python -m pip install httpx==0.28.1
+python scripts/check_compose.py
+```
+
+1. Sign in as **operator**. Open **Series** and select **Consumption**.
 2. Click **Forecast this series**. Choose **TCN**, **48 steps** and **Series history**.
-3. Click **Run forecast**. The result estimates demand one hour after the last observation.
-4. Open **Predictions** to inspect the saved result. A comparison becomes available when a reading exists for the forecast timestamp.
+3. Click **Run forecast**. Open **Activity** and follow the new event back to the prediction.
+4. Check **Alerts** for threshold violations. The historical replay in the test uses 1 April 2021, 10:00 UTC. A live forecast may have no observation yet.
 
-### Docker configuration
+Stop with `python scripts/compose.py --stop`. Named volumes retain data. Restart an existing build with `docker compose --profile ci up -d`.
 
-The [Compose definition](docker-compose.yml) describes PostgreSQL, the three Java services, inference and an Nginx frontend. Its [environment template](.env.example) lists the container settings. The current frontend Dockerfile contains invalid filenames, and the build contexts for Java and Python need to match the directory layout. Use the local launcher above for this checkout.
+### Continuous integration
+
+The local Jenkins controller runs **AquaSmart-Smoke** on startup. It checks the dashboard, inference, Java services and Eureka registrations. The separate [Jenkinsfile](Jenkinsfile) is for a Pipeline job using a Linux agent with Git, JDK 21, Maven, npm, Python, Docker Compose and the Pipeline plugins. It tests Java, React and inference before building images. The local controller has no access to the host Docker socket.
 
 ## Data and models
 
@@ -116,27 +135,31 @@ For the same 48-hour KIT input, the TCN had a lower mean absolute error than the
 | LSTM | 194.17 | 265.17 | 0.9406 |
 | TCN | 174.31 | 238.59 | 0.9519 |
 
-The [model integration guide](docs/MODEL_INTEGRATION.md) explains how the trained weights reach the application. Persistence and Random Forest serve as research baselines. The application serves LSTM and TCN from the bundled weights, so running the dashboard requires no training step.
+The [research notebook](notebooks/AquaSmart_Complete_Analysis.ipynb) also compares persistence and Random Forest. The application serves LSTM and TCN from the bundled weights, so running the dashboard requires no training step.
 
 ## Project structure
 
 ```text
 AquaSmart/
 ├── frontend/                React dashboard and API proxy
+├── auth-service/            Login and JWT issuance
+├── activity-service/        RabbitMQ consumer and event journal
+├── discovery-service/       Eureka registry
+├── Jenkinsfile              CI pipeline for a provisioned agent
 ├── backend/                 Maven parent and shared Java module
 ├── measurement-service/     Imports, series and statistics
 ├── forecast-service/        Model registry, predictions and comparisons
 ├── alert-service/           Threshold rules and notification history
 ├── ai-inference/            FastAPI, model files and reference data
-├── report/                  Project report and LaTeX source
-├── docker-compose.yml       Container configuration
-├── scripts/                 Local launcher
-└── docs/                    Architecture, API guide and screenshots
+├── notebooks/               Experiments and dataset comparisons
+├── infrastructure/          Docker Compose and environment template
+├── scripts/                 Local launcher and notebook builder
+└── docs/                    Architecture, report and screenshots
 ```
 
 ## Tests
 
-From the project root, use the same Python environment as the launcher. The full Python test suite needs the additional packages in [requirements.txt](ai-inference/requirements.txt). Some research checks also use the companion `AquaSmart_DL` project when it is available.
+From the project root, create a Python environment with `python -m venv ai-inference/.venv`. The full Python test suite needs the additional packages in [requirements.txt](ai-inference/requirements.txt). Some research checks also use the companion `AquaSmart_DL` project when it is available.
 
 ```powershell
 mvn -f backend/pom.xml test
@@ -148,7 +171,12 @@ $python = ".\ai-inference\.venv\Scripts\python.exe"
 
 ## Screenshots
 
-The following screens come from a local run with all three snapshots, six historical forecasts and two example alert rules. A fresh `--kit` run starts with the water demand dataset alone.
+### Login and event history
+
+![AquaSmart sign-in](docs/screenshots/login.png)
+![Forecast events received by the activity service](docs/screenshots/activity.png)
+
+The remaining screenshots illustrate the original three-dataset demo. Counts differ from the KIT-only integration run.
 
 ### Inspecting demand
 
@@ -191,6 +219,6 @@ The example rule raises a warning when predicted demand exceeds 3,500 m³/h.
 
 ## Contributors
 
-[Project report](report/rapport-de-realisation.pdf) by **Ahmed Benidar**, **Mohamed Dani** and **Hamza Simou**.
+[Project design report](docs/design-report/main.pdf) by **Ahmed Benidar**, **Mohamed Dani** and **Hamza Simou**.
 
-Technology icons in the architecture diagram come from [Devicon](https://github.com/devicons/devicon) under the [MIT license](docs/assets/DEVICON-LICENSE.txt).
+The architecture diagram uses icons from Devicon and Simple Icons. See the [logo sources and licenses](docs/assets/LOGOS.md).

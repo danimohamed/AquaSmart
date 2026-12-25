@@ -16,6 +16,7 @@
     <description>Threshold rules, alert evaluation with deduplication, acknowledgement workflow and notifications (PostgreSQL schema "alert").</description>
 
     <dependencies>
+        <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-amqp</artifactId></dependency>
         <dependency>
             <groupId>com.aquasmart</groupId>
             <artifactId>aquasmart-common</artifactId>

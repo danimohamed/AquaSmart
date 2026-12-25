@@ -1,0 +1,28 @@
+\section{Architecture des composants}
+\begin{figure}[H]
+\centering
+\includegraphics[width=.94\linewidth]{../assets/architecture.png}
+\caption{Les cinq API Spring Boot et le moteur FastAPI. Les flèches orange représentent la diffusion asynchrone du même identifiant vers deux files RabbitMQ.}
+\label{fig:composants}
+\end{figure}
+
+\subsection{Responsabilités et frontières}
+Le navigateur échange les identifiants de connexion contre un JWT valable une heure. Nginx sert React et transmet les requêtes aux cinq API. Le service Auth utilise deux comptes configurés localement. Les quatre autres services possèdent chacun un schéma PostgreSQL et leurs migrations Flyway.
+
+\begin{center}\small
+\begin{tabular}{@{}p{31mm}p{14mm}p{92mm}@{}}
+\toprule
+Service & Port & Responsabilité \\
+\midrule
+Measurement & 8081 & Import, qualité des observations et fenêtres temporelles.\\
+Forecast & 8082 & Choix du modèle, appel à FastAPI et archivage du résultat.\\
+Alert & 8083 & Seuils sur mesures ou prévisions, acquittement et notifications.\\
+Auth & 8084 & Connexion, signature du JWT et attribution des rôles.\\
+Activity & 8085 & Journal des prévisions reçues, unique par identifiant.\\
+FastAPI & 8000 & Inférence NumPy à partir des 18 modèles LSTM et TCN.\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Contrat événementiel}
+Après sauvegarde, Forecast publie l'UUID sur l'échange \code{aquasmart.forecasts}. Alert consomme une copie et demande le détail de la prévision par REST. Activity inscrit l'autre copie dans la table \code{forecast\_events}. La clé primaire empêche une seconde insertion lors d'une nouvelle livraison. Les deux traitements peuvent terminer dans un ordre différent.

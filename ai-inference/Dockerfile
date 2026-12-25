@@ -1,8 +1,4 @@
-# AquaSmart ai-inference — CPU, non-root, pure-numpy runtime.
-#
-# torch is installed *only* to satisfy the build tooling that is optionally
-# copied in the image (registry rebuild); the serving process never imports it
-# (`torch_used: false` in /health).
+# CPU inference only.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -15,8 +11,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 COPY requirements-docker.txt /app/requirements-docker.txt
-RUN pip install --no-cache-dir -r /app/requirements-docker.txt \
- && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.9.0+cpu
+RUN pip install --no-cache-dir -r /app/requirements-docker.txt
 
 # Service code, registry, numpy model artifacts and the native-resolution
 # reference series (~3.5 MB total) ship inside the image.
